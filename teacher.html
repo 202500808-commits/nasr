@@ -70,7 +70,7 @@ async function globalProgress(next){const ask=++globalSeq;try{const out=await te
  }catch(e){if(ask===globalSeq){$('#globalProgress').textContent='مش قادرين نجيب تقدم الموقع دلوقتي.';handleTeacherError(e)}}}
 $('#gPrev').onclick=()=>globalProgress(Math.max(0,offset-50));$('#gNext').onclick=()=>globalProgress(offset+50);$('#gRefresh').onclick=()=>globalProgress(offset);
 
-const AR_D=x=>{if(!x)return '—';try{return new Date(x).toLocaleDateString('ar-EG',{day:'numeric',month:'numeric',year:'numeric'})}catch(e){return '—'}};
+const AR_D=x=>{if(!x)return '—';try{return new Date(x).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'numeric',year:'numeric'})}catch(e){return '—'}};
 let rosterRows=[],rosterOnly=false,rosterSeq=0;
 const setTab=name=>{for(const p of document.querySelectorAll('[data-pane]'))p.hidden=(p.id!=='pane'+name);const map={tabRoster:'Roster',tabNow:'Now'};for(const id in map){const el=$('#'+id);if(el)el.setAttribute('aria-selected',String(map[id]===name))}if(name==='Roster')loadRoster().catch(()=>{})};
 async function loadRoster(){const ask=++rosterSeq;try{const out=await teacher('teacher_roster');if(ask!==rosterSeq||!session)return;if(out==null){msg('الحساب ده مش متسجل كمدرّس.',true);rosterRows=[];paintRoster();return}msg('');rosterRows=Array.isArray(out)?out:[];paintRoster()}catch(e){handleTeacherError(e)}}
@@ -84,8 +84,8 @@ function paintRoster(){const host=$('#rosterList');if(!host)return;host.replaceC
   meta.append(E('span','سجّل '+AR_D(r.created),'chip'));
   meta.append(E('span',r.last_played?'آخر لعب '+AR_D(r.last_played):'لسه ملاعبش','chip'));
   meta.append(E('span',r.highest?'أعلى مستوى '+r.highest:'مبدأش','chip'));
-  meta.append(E('span','خلّص '+(r.completed||0)+' / 13','chip'+(r.completed?' on':'')));
-  meta.append(E('span','نتيجة '+(r.score||0),'chip'));
+  meta.append(E('span','خلّص '+String.fromCharCode(8294)+(r.completed||0)+' / 13'+String.fromCharCode(8297),'chip'+(r.completed?' on':'')));
+  meta.append(E('span',r.photo?'معاه صورة':'مفيش صورة','chip'+(r.photo?' on':'')));meta.append(E('span','نتيجة '+(r.score||0),'chip'));
   b.append(meta);item.append(av,b);host.append(item)}}
 $('#tabRoster').onclick=()=>setTab('Roster');$('#tabNow').onclick=()=>setTab('Now');
 $('#rSearch').oninput=paintRoster;

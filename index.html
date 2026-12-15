@@ -736,11 +736,11 @@ function playLine(key,after){
   voices.src=src; voices.onended=andThen;voices.play().catch(andThen);
  });
 }
-let nameSongs=new Map(), nameVariants=new Map();
+let nameSongs=new Map(), nameVariants=new Map(), songPacks=[];
 const songPackLoads=new Map(), songURLs=new Map();
 function loadSongPack(i){
  if(!songPackLoads.has(i))songPackLoads.set(i,new Promise(res=>{
-  const n=document.createElement('script');n.src='audio/name_songs/pack_'+String(i).padStart(2,'0')+'.js';
+  const n=document.createElement('script');n.src=songPacks[i]||('audio/name_songs/pack_'+String(i).padStart(2,'0')+'.js');
   n.onload=()=>res(true);n.onerror=()=>res(false);document.head.append(n);
   setTimeout(()=>res(!!globalThis.NASR_SONGS?.[i]),5000);
  }));return songPackLoads.get(i);
@@ -764,7 +764,7 @@ function loadNameSongs(){fetch('audio/name_songs/index.json',{cache:'no-cache'})
   const vs=(j.variants&&(j.variants[raw]||j.variants[k]))||Object.keys(sv);
   vm.set(k,(vs.length?vs:['1']).map(String).sort());
  }
- nameSongs=m;nameVariants=vm;songURLs.clear();
+ nameSongs=m;nameVariants=vm;songPacks=(j&&Array.isArray(j.packs))?j.packs:[];songURLs.clear();
 }).catch(()=>{})}
 function nameKey(n){const first=String(n||'').trim().match(/^(?:عبد\s+(?:الرحمن|الله)|\S+)/)?.[0]||'';return first.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s]/g,'').replace(/[آأإ]/g,'ا').replace(/ى/g,'ي')}
 function songOrder(key){

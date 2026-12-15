@@ -541,7 +541,7 @@ function finishQuiz(){
   }
   if(Q.lastRef)S.last=Q.lastRef;
   save();recordBoard();
-  $('#dEmoji').innerHTML=mascot(stars>=2?'ok':'idle'); playLine('done_1');
+  $('#dEmoji').innerHTML=mascot(stars>=2?'ok':'idle'); playWinSound();
   $('#dTitle').textContent=pct===1?'ممتاز! كامل العلامة':stars===3?'ممتاز!':stars===2?'شغل حلو!':'خلصت المستوى';
   $('#dStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
   const finishedLevel=/^lv(\d+)$/.exec(Q.key);if(finishedLevel)markProgress(+finishedLevel[1],true);$('#rewardBtn').hidden=!finishedLevel;
@@ -736,6 +736,20 @@ function playLine(key,after){
   voices.src=src; voices.onended=andThen;voices.play().catch(andThen);
  });
 }
+let nameSongs=new Set();
+function loadNameSongs(){fetch('audio/name_songs/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{nameSongs=new Set(((j&&j.names)||[]).map(x=>String(x).normalize('NFC')))}).catch(()=>{})}
+function nameKey(n){const first=String(n||'').trim().match(/^(?:عبد\s+(?:الرحمن|الله)|\S+)/)?.[0]||'';return first.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s]/g,'').replace(/[آأإ]/g,'ا').replace(/ى/g,'ي')}
+function playWinSound(){
+ const key=nameKey(S.name),clean=Q&&Q.correct===Q.items.length;
+ if(clean&&S.sound&&key&&nameSongs.has(key)){
+  const id=++speechId;if(namePlayer){namePlayer.pause();namePlayer=null}
+  voices.pause();voices.onended=null;
+  voices.src='audio/name_songs/name_song_'+encodeURIComponent(key)+'.mp3';
+  voices.play().catch(()=>{if(id===speechId)playLine('done_1')});
+  return;
+ }
+ playLine('done_1');
+}
 function greet(){
  const first=S.name.trim().match(/^(?:عبد\s+(?:الرحمن|الله)|\S+)/)?.[0]||S.name;
  const name=first.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s]/g,'').replace(/[آأإ]/g,'ا').replace(/ى/g,'ي');
@@ -838,7 +852,7 @@ function renderSubjects(){
   $('#welcomeCharacters').innerHTML=mascot('idle','boy')+mascot('idle','girl');
   applyTheme(S.gender);
   if(S.name){$('#nameIn').value=S.name;$$('#s-welcome .choice').forEach(b=>b.classList.toggle('sel',b.dataset.g===S.gender));}
-  renderHome();renderTracks();renderExams();renderSubjects();loadBatches();
+  renderHome();renderTracks();renderExams();renderSubjects();loadBatches();loadNameSongs();
   if(S.name&&S.openRegistered&&/^[a-f0-9]{64}$/.test(S.openToken)){show('s-home');syncProgress()}else{syncShell('s-welcome');if(S.name)reportStatus('#enrollStatus','أكّد تسجيل اسمك مرة واحدة قبل ما تكمّل.');}
   recordBoard();
 

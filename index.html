@@ -436,6 +436,18 @@ function openUnit(n){
 }
 
 /* ---------- quiz engine ---------- */
+const MIN_ROUND=5;
+function poolAll(){return allUnits.flatMap(u=>u.lessons.flatMap(l=>l.q))}
+function fillRound(items,want,extras){
+ const out=items.slice(0,want),seen=new Set(out.map(x=>(x&&x.id)||x[0]));
+ if(out.length>=MIN_ROUND)return out;
+ for(const pool of (extras||[])){
+  for(const q of shuffle(pool||[])){if(out.length>=want)break;const k=(q&&q.id)||q[0];if(seen.has(k))continue;seen.add(k);out.push(q)}
+  if(out.length>=MIN_ROUND)break;
+ }
+ return out;
+}
+
 let Q=null;
 function beginQuiz(items,title,opts){
   nextMascot();
@@ -526,7 +538,8 @@ $('#againBtn').onclick=()=>{if(Q&&Q.again)Q.again();else show('s-home')};
 /* quiz starters */
 function startLesson(u,i){
   const l=u.lessons[i];
-  const items=shuffle(l.q).slice(0,Math.min(l.q.length,8));
+  const unitPool=u.lessons.flatMap(x=>x.q);
+  const items=fillRound(shuffle(l.q),Math.min(8,Math.max(l.q.length,MIN_ROUND)),[unitPool,poolAll()]);
   beginQuiz(items,u.title+' — '+l.t,{key:lessonKey(u.n,i),file:(u.n===102?'practice.cpp':u.n>100?'practice.js':'level_'+u.n+'.js'),
     again:()=>startLesson(u,i)});
   Q.lastRef=u.n+':'+i;
@@ -536,7 +549,7 @@ function startUnitLevel(n){
   markProgress(n);
   let pool=[];u.lessons.forEach(l=>pool=pool.concat(l.q));
   const baseline=u.lessons.map(l=>shuffle(l.q)[0]); const items=shuffle([...baseline,...shuffle(pool.filter(q=>!baseline.includes(q))).slice(0,Math.max(0,10-baseline.length))]);
-  beginQuiz(items,'المستوى '+n+' — '+u.title,{key:'lv'+n,again:()=>startUnitLevel(n),file:'level_'+n+'.js'});
+  beginQuiz(fillRound(items,Math.max(10,MIN_ROUND),[poolAll()]),'المستوى '+n+' — '+u.title,{key:'lv'+n,again:()=>startUnitLevel(n),file:'level_'+n+'.js'});
   Q.lastRef=u.n+':0';
 }
 function openUnitPicker(){
@@ -550,13 +563,13 @@ function openUnitPicker(){
 }
 function startUnitExam(u){
   let pool=[];u.lessons.forEach(l=>pool=pool.concat(l.q));
-  const items=shuffle(pool).slice(0,20);
+  const items=fillRound(shuffle(pool),20,[poolAll()]);
   beginQuiz(items,'امتحان: '+u.title,{key:'exam-u'+u.n,again:()=>startUnitExam(u)});
 }
 function startFullExam(){
   let pool=[];allUnits.forEach(u=>u.lessons.forEach(l=>pool=pool.concat(l.q)));
   const baseline=allUnits.map(u=>shuffle(u.lessons.flatMap(l=>l.q))[0]); const items=shuffle([...baseline,...shuffle(pool.filter(q=>!baseline.includes(q))).slice(0,30-baseline.length)]);
-  beginQuiz(items,'امتحان كتاب الترم الأول',{key:'exam-all',again:startFullExam});
+  beginQuiz(fillRound(items,30,[pool]),'امتحان كتاب الترم الأول',{key:'exam-all',again:startFullExam});
 }
 function startDaily(){
   let pool=[];allUnits.forEach(u=>u.lessons.forEach(l=>pool=pool.concat(l.q)));
@@ -564,7 +577,7 @@ function startDaily(){
   const items=[];const copy=pool.slice();
   let s=seed;
   for(let k=0;k<10&&copy.length;k++){s=(Math.imul(s,1664525)+1013904223)>>>0;const j=s%copy.length;items.push(copy.splice(j,1)[0])}
-  beginQuiz(items,'تحدي اليوم',{key:'daily-'+today(),again:startDaily});
+  beginQuiz(fillRound(items,10,[pool]),'تحدي اليوم',{key:'daily-'+today(),again:startDaily});
 }
 
 /* ---------- reward mini games ---------- */
@@ -762,7 +775,6 @@ DATA.batches=[];
 let batchesLoaded=false;
 function loadBatches(){
  if(batchesLoaded)return;batchesLoaded=true;
- const base=(document.currentScript&&document.currentScript.src)||location.href;
  fetch('data/batches.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>Promise.all(((m&&m.batches)||[]).map(f=>fetch(f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)))).then(list=>{
   DATA.batches=list.filter(Boolean).map(b=>b.questions||b).filter(Array.isArray);
   if(DATA.batches.length)renderSubjects();
@@ -771,9 +783,12 @@ function loadBatches(){
 function renderSubjects(){
  const box=$('#subjectsList');
  const termLabel={t1:'الترم الأول',t2:'الترم التاني',candidate:'الترم التاني محتمل',unknown:'الترم مش متأكد'};
- const subjects=Object.entries(groupBy(DATA.other.concat((DATA.batches||[]).flat()),q=>q.subjectId));
- const qbutton=(label,items)=>{const b=document.createElement('button');b.className='lesson';b.textContent=label+' · '+items.length+' سؤال';b.onclick=()=>{
-  const run=()=>beginQuiz(shuffle(items).slice(0,10).map(q=>[q.prompt,...q.options,q.answerIndex,q.explanation,q.citation]),label,{key:'starter:'+items[0].id+':'+items.length,again:run,file:'practice.quiz'});run();
+ const allRows=(()=>{const extra=(DATA.batches||[]).flat();const covered=new Set(extra.map(r=>r.subjectId));return DATA.other.filter(r=>!covered.has(r.subjectId)).concat(extra)})();
+ const subjects=Object.entries(groupBy(allRows,q=>q.subjectId));
+ const small=new Map();
+ const toQuiz=rows=>rows.map(q=>[q.prompt,...q.options,q.answerIndex,q.explanation,q.citation]);
+ const qbutton=(label,items,extras)=>{const b=document.createElement('button');b.className='lesson';b.textContent=label+' · '+items.length+' سؤال';b.onclick=()=>{
+  const run=()=>{const want=Math.min(10,Math.max(items.length,MIN_ROUND));const round=fillRound(shuffle(toQuiz(items)),want,(extras||[]).map(toQuiz));beginQuiz(round,label,{key:'starter:'+items[0].id+':'+items.length,again:run,file:'practice.quiz'});};run();
  };return b};
  const details=(label,host)=>{const d=document.createElement('details'),t=document.createElement('summary');t.textContent=label;d.append(t);host.append(d);return d};
  box.replaceChildren();const elective=details('مسارات اختيارية: اللغات والدين',box);const uncertain=details('محتوى خارج مراجعة الترم الأول المؤكدة',box);
@@ -781,13 +796,20 @@ function renderSubjects(){
   const terms=groupBy(rows,q=>q.curriculumPlacement==='verified-term'?'t'+q.term:q.curriculumPlacement==='candidate-term-2'?'candidate':'unknown');
   for(const [term,qs] of Object.entries(terms)){
    const parent=rows[0].optionalVariant?elective:term==='t1'?box:uncertain;
+   if(qs.length<MIN_ROUND){const arr=small.get(parent)||[];arr.push(...qs);small.set(parent,arr);continue;}
    const sub=details(rows[0].subject+' · '+termLabel[term],parent);
-   sub.append(qbutton('مراجعة متنوعة',qs));
+   sub.append(qbutton('مراجعة متنوعة',qs,[allRows]));
    for(const [unit,us] of Object.entries(groupBy(qs,q=>q.unit))){
-    const ud=details(unit||'تدريب',sub);ud.append(qbutton('أسئلة الوحدة',us));
-    for(const [lesson,ls] of Object.entries(groupBy(us,q=>q.lesson)))ud.append(qbutton(lesson||'أسئلة الدرس',ls));
+    if(us.length<MIN_ROUND)continue;
+    const ud=details(unit||'تدريب',sub);ud.append(qbutton('أسئلة الوحدة',us,[qs]));
+    for(const [lesson,ls] of Object.entries(groupBy(us,q=>q.lesson))){if(ls.length>=MIN_ROUND)ud.append(qbutton(lesson||'أسئلة الدرس',ls,[us,qs]));}
    }
   }
+ }
+ for(const [parent,rows] of small){
+  if(!rows.length)continue;
+  const sub=details('مراجعة قصيرة: '+[...new Set(rows.map(r=>r.subject))].join(' · '),parent);
+  sub.append(qbutton('مراجعة',rows,[allRows]));
  }
 }
 

@@ -1,0 +1,8 @@
+{
+ "note": "Add a new batch by dropping its json file in this folder and appending its path here. Each file is {\"questions\":[...]} with the same row shape as the starter bank.",
+ "batches": [
+  "data/math-t1.json",
+  "data/science-t1.json",
+  "data/arabic-t1.json"
+ ]
+}

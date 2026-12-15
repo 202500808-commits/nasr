@@ -155,9 +155,9 @@ body,body.theme-girl{background:var(--base);font-family:Tahoma,system-ui,sans-se
     <div class="welcome-characters" id="welcomeCharacters"></div><h1 style="font-size:28px;margin:4px 0 6px">أهلاً بيك في <bdi>سنتر نصر</bdi></h1>
     <p class="muted" style="margin:0 0 22px">البرمجة والذكاء الاصطناعي — أولى ثانوي<span class="cursor"></span></p>
   </div>
-  <div class="about-instructor">
-    <img src="https://202500808-commits.github.io/ahmed-ICJZVOV3.webp" alt="أحمد نصر">
-    <div class="about-copy">
+  <div class="about-instructor" id="aboutBlock">
+    <img id="aboutPhoto" src="https://202500808-commits.github.io/ahmed-ICJZVOV3.webp" alt="أحمد نصر">
+    <div class="about-copy" id="aboutCopy">
       <span class="about-label">FIRST INSTRUCTOR</span>
       <span class="about-name">Ahmed Nasr</span>
       <p>أحمد نصر، مهندس أمن سيبراني ومؤسس Codevia. بيقدم تعليم برمجة عملي ٨٠٪ مع دعم مستمر لكل طالب لحد ما يوصل لسوق العمل.</p>
@@ -370,7 +370,7 @@ $('#startBtn').onclick=async()=>{
  if(!pickedGender){$('#s-welcome .choice').focus();$('#pickHelp').hidden=false;return}
  registrationBusy=true;$('#startBtn').disabled=true;reportStatus('#enrollStatus','جاري تسجيل الاسم…');
  try{if(!/^[a-f0-9]{64}$/.test(S.openToken||''))S.openToken=secureToken();save();await openCall('register',{p_token:S.openToken,p_name:n});
-  S.openRegistered=true;S.name=n;S.gender=pickedGender;save();applyTheme(S.gender);reportStatus('#enrollStatus','');show('s-home');greet();syncProgress();
+  S.openRegistered=true;S.name=n;S.gender=pickedGender;save();applyTheme(S.gender);pushGender(S.gender);reportStatus('#enrollStatus','');show('s-home');greet();syncProgress();
  }catch(e){reportStatus('#enrollStatus',e.message==='invalid_student_name'?'اكتب اسم صحيح.':e.message==='registration_limit'?'التسجيل متاح لعدد محدود. جرّب بعد شوية.':'التسجيل محتاج إنترنت. جرّب تاني.');}
  finally{registrationBusy=false;$('#startBtn').disabled=false;}
 };
@@ -712,7 +712,7 @@ $('#setBtn').onclick=()=>{paintPhoto();
   $('#soundBtn').textContent='الصوت: '+(S.sound?'مفتوح':'مقفول');
   backTo='s-home';show('s-set');
 };
-$$('#s-set .choice').forEach(b=>b.onclick=()=>{S.gender=b.dataset.g;applyTheme(S.gender);$$('#s-set .choice').forEach(x=>x.classList.toggle('sel',x===b))});
+$$('#s-set .choice').forEach(b=>b.onclick=()=>{S.gender=b.dataset.g;applyTheme(S.gender);pushGender(S.gender);$$('#s-set .choice').forEach(x=>x.classList.toggle('sel',x===b))});
 $('#soundBtn').onclick=()=>{S.sound=!S.sound;if(!S.sound){speechId++;voices.pause();voices.onended=null;if(namePlayer){namePlayer.pause();namePlayer=null}if('speechSynthesis' in window)speechSynthesis.cancel();}$('#soundBtn').textContent='الصوت: '+(S.sound?'مفتوح':'مقفول');save()};
 $('#saveSet').onclick=async()=>{if(registrationBusy)return;const n=$('#setName').value.trim();if(!n)return;
  registrationBusy=true;$('#saveSet').disabled=true;reportStatus('#settingsStatus','');
@@ -933,7 +933,29 @@ function renderSubjects(){
   if(S.name&&S.openRegistered&&/^[a-f0-9]{64}$/.test(S.openToken)){show('s-home');syncProgress()}else{syncShell('s-welcome');if(S.name)reportStatus('#enrollStatus','أكّد تسجيل اسمك مرة واحدة قبل ما تكمّل.');}
   recordBoard();
 
+  /* ---------- teacher content blocks ---------- */
+  async function pushGender(g){try{if(!/^[a-f0-9]{64}$/.test(S.openToken||''))return;await openCall('set_gender',{p_token:S.openToken,p_gender:g||''})}catch(e){}}
+  async function loadContent(){try{
+    const r=await fetch(OPEN_CFG.url+'/rest/v1/rpc/nasr_content',{method:'POST',headers:{apikey:OPEN_CFG.key,'Content-Type':'application/json'},body:'{}',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
+    if(!r.ok)return;const rows=await r.json();if(!Array.isArray(rows)||!rows.length)return;
+    const blocks=rows.filter(x=>x&&x.is_active!==false);
+    const photo=blocks.find(x=>x.kind==='photo'&&x.url);
+    const texts=blocks.filter(x=>x.kind==='text'&&x.body);
+    const img=document.getElementById('aboutPhoto'),copy=document.getElementById('aboutCopy'),wrap=document.getElementById('aboutBlock');
+    if(!img||!copy||!wrap)return;
+    if(photo)img.src=photo.url;
+    if(texts.length){
+      const label=copy.querySelector('.about-label'),name=copy.querySelector('.about-name');
+      const frag=document.createDocumentFragment();
+      if(label)frag.append(label);if(name)frag.append(name);
+      for(const t of texts){const p=document.createElement('p');p.className='about-text';p.textContent=t.body;frag.append(p)}
+      copy.replaceChildren(frag);
+    }
+  }catch(e){}}
+  loadContent();
+
 })();
 </script>
 </body>
 </html>
+

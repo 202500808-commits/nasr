@@ -736,31 +736,59 @@ function playLine(key,after){
   voices.src=src; voices.onended=andThen;voices.play().catch(andThen);
  });
 }
-let nameSongs=new Map();
+let nameSongs=new Map(), nameVariants=new Map();
+const songPackLoads=new Map(), songURLs=new Map();
+function loadSongPack(i){
+ if(!songPackLoads.has(i))songPackLoads.set(i,new Promise(res=>{
+  const n=document.createElement('script');n.src='audio/name_songs/pack_'+String(i).padStart(2,'0')+'.js';
+  n.onload=()=>res(true);n.onerror=()=>res(false);document.head.append(n);
+  setTimeout(()=>res(!!globalThis.NASR_SONGS?.[i]),5000);
+ }));return songPackLoads.get(i);
+}
+function songURL(key,v){
+ const id=key+'|'+v;if(songURLs.has(id))return songURLs.get(id);
+ const p=(async()=>{
+  const loc=(nameSongs.get(key)||{})[v];if(!loc)return '';
+  const pi=loc[0],slot=loc[1];if(!await loadSongPack(pi))return '';
+  const parts=globalThis.NASR_SONGS?.[pi];if(!parts||!parts[slot])return '';
+  try{const bin=Uint8Array.from(atob(parts[slot]),c=>c.charCodeAt(0));
+   return URL.createObjectURL(new Blob([bin],{type:'audio/mpeg'}));}catch(e){return '';}
+ })();songURLs.set(id,p);return p;
+}
 function loadNameSongs(){fetch('audio/name_songs/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
- const m=new Map(),vars=(j&&j.variants)||{};
- for(const raw of ((j&&j.names)||[])){const k=String(raw).normalize('NFC');const list=vars[raw]||vars[k]||['1','2','3'];
-  const vs=list.map(v=>String(v)==='1'?'':'_'+String(v));m.set(k,vs.length?vs:[''])}
- nameSongs=m;
+ const m=new Map(),vm=new Map();
+ for(const raw of ((j&&j.names)||[])){
+  const k=String(raw).normalize('NFC');
+  const sv=(j.songs&&(j.songs[raw]||j.songs[k]))||{};
+  m.set(k,sv);
+  const vs=(j.variants&&(j.variants[raw]||j.variants[k]))||Object.keys(sv);
+  vm.set(k,(vs.length?vs:['1']).map(String).sort());
+ }
+ nameSongs=m;nameVariants=vm;songURLs.clear();
 }).catch(()=>{})}
 function nameKey(n){const first=String(n||'').trim().match(/^(?:عبد\s+(?:الرحمن|الله)|\S+)/)?.[0]||'';return first.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s]/g,'').replace(/[آأإ]/g,'ا').replace(/ى/g,'ي')}
 function songOrder(key){
- const all=nameSongs.get(key)||[''];let last=null;
+ const all=nameVariants.get(key)||Object.keys(nameSongs.get(key)||{});let last=null;
  try{last=localStorage.getItem('nsong:'+key)}catch(e){}
+ if(!all.length)return [];
  const pool=all.length>1?all.filter(v=>v!==last):all;
  const first=pool[Math.floor(Math.random()*pool.length)]||all[0];
  return [first].concat(all.filter(v=>v!==first));
 }
 function playWinSound(){
  const key=nameKey(S.name),clean=Q&&Q.correct===Q.items.length;
- if(clean&&S.sound&&key&&nameSongs.has(key)){
+ const have=key?nameSongs.get(key):null;
+ if(clean&&S.sound&&key&&have&&Object.keys(have).length){
   const id=++speechId;if(namePlayer){namePlayer.pause();namePlayer=null}
   voices.pause();voices.onended=null;
   const order=songOrder(key);
-  const tryNext=()=>{
+  const tryNext=async()=>{
    const v=order.shift();
    if(v===undefined){if(id===speechId)playLine('done_1');return}
-   voices.src='audio/name_songs/name_song_'+encodeURIComponent(key)+v+'.mp3';
+   const url=await songURL(key,v);
+   if(id!==speechId)return;
+   if(!url)return tryNext();
+   voices.src=url;
    voices.play().then(()=>{try{localStorage.setItem('nsong:'+key,v)}catch(e){}}).catch(()=>{if(id===speechId)tryNext()});
   };
   tryNext();

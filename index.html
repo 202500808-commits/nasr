@@ -736,16 +736,34 @@ function playLine(key,after){
   voices.src=src; voices.onended=andThen;voices.play().catch(andThen);
  });
 }
-let nameSongs=new Set();
-function loadNameSongs(){fetch('audio/name_songs/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{nameSongs=new Set(((j&&j.names)||[]).map(x=>String(x).normalize('NFC')))}).catch(()=>{})}
+let nameSongs=new Map();
+function loadNameSongs(){fetch('audio/name_songs/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+ const m=new Map(),vars=(j&&j.variants)||{};
+ for(const raw of ((j&&j.names)||[])){const k=String(raw).normalize('NFC');const list=vars[raw]||vars[k]||['1','2','3'];
+  const vs=list.map(v=>String(v)==='1'?'':'_'+String(v));m.set(k,vs.length?vs:[''])}
+ nameSongs=m;
+}).catch(()=>{})}
 function nameKey(n){const first=String(n||'').trim().match(/^(?:عبد\s+(?:الرحمن|الله)|\S+)/)?.[0]||'';return first.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s]/g,'').replace(/[آأإ]/g,'ا').replace(/ى/g,'ي')}
+function songOrder(key){
+ const all=nameSongs.get(key)||[''];let last=null;
+ try{last=localStorage.getItem('nsong:'+key)}catch(e){}
+ const pool=all.length>1?all.filter(v=>v!==last):all;
+ const first=pool[Math.floor(Math.random()*pool.length)]||all[0];
+ return [first].concat(all.filter(v=>v!==first));
+}
 function playWinSound(){
  const key=nameKey(S.name),clean=Q&&Q.correct===Q.items.length;
  if(clean&&S.sound&&key&&nameSongs.has(key)){
   const id=++speechId;if(namePlayer){namePlayer.pause();namePlayer=null}
   voices.pause();voices.onended=null;
-  voices.src='audio/name_songs/name_song_'+encodeURIComponent(key)+'.mp3';
-  voices.play().catch(()=>{if(id===speechId)playLine('done_1')});
+  const order=songOrder(key);
+  const tryNext=()=>{
+   const v=order.shift();
+   if(v===undefined){if(id===speechId)playLine('done_1');return}
+   voices.src='audio/name_songs/name_song_'+encodeURIComponent(key)+v+'.mp3';
+   voices.play().then(()=>{try{localStorage.setItem('nsong:'+key,v)}catch(e){}}).catch(()=>{if(id===speechId)tryNext()});
+  };
+  tryNext();
   return;
  }
  playLine('done_1');

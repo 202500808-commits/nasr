@@ -29,6 +29,7 @@ body.theme-girl{
 .about-label{font-family:var(--mono);direction:ltr;display:block;font-size:10px;letter-spacing:.14em;color:var(--accent-b);margin-bottom:2px}
 .about-name{display:block;font-size:13px;color:var(--ink);margin-bottom:4px}
 .about-copy p{margin:0;font-size:12px;line-height:1.7;color:#c3d2d4}
+.avatar-sm{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid var(--accent);flex:0 0 auto;margin-inline-end:10px;background:var(--accent-2)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
@@ -180,6 +181,7 @@ body,body.theme-girl{background:var(--base);font-family:Tahoma,system-ui,sans-se
   <div class="top home-title">
     <div class="mascot" id="hMascot">🧑‍💻</div>
     <div class="grow">
+      <img id="hPhoto" class="avatar-sm" alt="" hidden>
       <h2 id="hHello" style="font-size:19px">أهلاً</h2>
       <div class="small muted" id="hLevel">المستوى 1</div>
     </div>
@@ -294,6 +296,11 @@ body,body.theme-girl{background:var(--base);font-family:Tahoma,system-ui,sans-se
       <button class="choice" data-g="boy"><span class="em">🧑‍💻</span>ولد</button>
       <button class="choice" data-g="girl"><span class="em">👩‍💻</span>بنت</button>
     </div>
+    <div class="sect">صورتك (اختياري)</div>
+    <input id="photoIn" type="file" accept="image/*" hidden>
+    <button class="btn ghost sm" id="photoBtn" type="button">حط صورتك</button>
+    <button class="btn ghost sm" id="photoClear" type="button" hidden style="margin-inline-start:8px">امسح الصورة</button>
+    <p class="small muted" style="margin:8px 0 0;line-height:1.6">صورتك تظهر للمدرّس بس، مش لأصحابك في الفصل. وبتفضل محفوظة على جهازك.</p>
     <div class="sect">الصوت</div>
     <button class="btn ghost sm" id="soundBtn">الصوت: مفتوح</button>
     <p id="settingsStatus" class="small" role="status" hidden></p><button class="btn" id="saveSet" style="margin-top:16px">حفظ</button>
@@ -381,7 +388,7 @@ function totalProgress(){
  const done=allUnits.filter(u=>S.lessons['lv'+u.n]).length;
  return {done,total:allUnits.length,pct:Math.round(done/allUnits.length*100)};
 }
-function renderHome(){
+function renderHome(){paintPhoto();
   applyTheme(S.gender);
   $('#hHello').textContent='أهلاً '+(S.name||'');
   $('#hLevel').textContent='سنتر نصر / أولى ثانوي';
@@ -699,7 +706,7 @@ function recordBoard(){
 }
 
 /* ---------- settings ---------- */
-$('#setBtn').onclick=()=>{
+$('#setBtn').onclick=()=>{paintPhoto();
   $('#setName').value=S.name;
   $$('#s-set .choice').forEach(b=>b.classList.toggle('sel',b.dataset.g===S.gender));
   $('#soundBtn').textContent='الصوت: '+(S.sound?'مفتوح':'مقفول');
@@ -716,6 +723,14 @@ $('#saveSet').onclick=async()=>{if(registrationBusy)return;const n=$('#setName')
  save();recordBoard();show('s-home');syncProgress();}
  catch(e){S.name=prevName;save();reportStatus('#settingsStatus',e.message==='invalid_student_name'?'اكتب اسم صحيح.':'معرفناش نحدّث الاسم. جرّب تاني مع اتصال بالإنترنت.');}
  finally{registrationBusy=false;$('#saveSet').disabled=false;}};
+function shrinkPhoto(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const side=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,256,256);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.7))};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('bad_image'))};im.src=u})}
+function paintPhoto(){const a=$('#hPhoto'),c=$('#photoClear');if(!a)return;if(S.photo){a.src=S.photo;a.hidden=false}else{a.hidden=true;a.removeAttribute('src')}if(c)c.hidden=!S.photo}
+async function pushPhoto(v){try{await openCall('set_photo',{p_token:S.openToken,p_photo:v||''})}catch(e){}}
+if($('#photoBtn')){$('#photoBtn').onclick=()=>$('#photoIn').click();
+ $('#photoIn').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
+  try{const data=await shrinkPhoto(f);const prev=S.photo;S.photo=data;try{save()}catch(err){S.photo=prev;throw Error('storage_full')}paintPhoto();await pushPhoto(data)}
+  catch(err){alert(err.message==='storage_full'?'مساحة الجهاز اتملت. امسح شوية حاجات وجرّب تاني.':'مش قادر أستخدم الصورة دي. جرّب صورة تانية.')}};
+ $('#photoClear').onclick=async()=>{S.photo='';save();paintPhoto();await pushPhoto('')};}
 $('#resetBtn').onclick=()=>{if(confirm('تمسح التقدم من الجهاز؟ ده مش هيمسح تسجيلك أو التقدم اللي المدرّس استلمه.')){const {name,gender,sound,openRegistered,openToken,openQueue}=S;S={...defaults(),name,gender,sound,openRegistered,openToken,openQueue};save();recordBoard();show('s-home');syncProgress();}};
 
 const voiceFiles={"audio/greet_boy.mp3":"voices-00.js","audio/greet_girl.mp3":"voices-00.js","audio/correct_1.mp3":"voices-00.js","audio/correct_2.mp3":"voices-00.js","audio/done_1.mp3":"voices-01.js","audio/reward_1.mp3":"voices-01.js","audio/streak_1.mp3":"voices-01.js","audio/wrong_1.mp3":"voices-01.js","audio/names/name-01.wav":"voices-02.js","audio/names/name-02.wav":"voices-02.js","audio/names/name-03.wav":"voices-02.js","audio/names/name-04.wav":"voices-03.js","audio/names/name-05.wav":"voices-03.js","audio/names/name-06.wav":"voices-03.js","audio/names/name-07.wav":"voices-04.js","audio/names/name-08.wav":"voices-04.js","audio/names/name-09.wav":"voices-04.js","audio/names/name-10.wav":"voices-05.js","audio/names/name-11.wav":"voices-05.js","audio/names/name-12.wav":"voices-05.js","audio/names/name-13.wav":"voices-06.js","audio/names/name-14.wav":"voices-06.js","audio/names/name-15.wav":"voices-06.js","audio/names/name-16.wav":"voices-07.js","audio/names/name-17.wav":"voices-07.js","audio/names/name-18.wav":"voices-07.js","audio/names/name-19.wav":"voices-08.js","audio/names/name-20.wav":"voices-08.js","audio/names/name-21.wav":"voices-08.js","audio/names/name-22.wav":"voices-09.js","audio/names/name-23.wav":"voices-09.js","audio/names/name-24.wav":"voices-09.js","audio/names/name-25.wav":"voices-10.js","audio/names/name-26.wav":"voices-10.js","audio/names/name-27.wav":"voices-10.js","audio/names/name-28.wav":"voices-11.js","audio/names/name-29.wav":"voices-11.js","audio/names/name-30.wav":"voices-11.js","audio/names/name-31.wav":"voices-12.js","audio/names/name-32.wav":"voices-12.js","audio/names/name-33.wav":"voices-13.js","audio/names/name-34.wav":"voices-13.js","audio/names/name-35.wav":"voices-13.js","audio/names/name-36.wav":"voices-14.js","audio/names/name-37.wav":"voices-14.js","audio/names/name-38.wav":"voices-14.js","audio/names/name-39.wav":"voices-15.js","audio/names/name-40.wav":"voices-15.js","audio/names/name-41.wav":"voices-15.js","audio/names/name-42.wav":"voices-16.js","audio/names/name-43.wav":"voices-16.js","audio/names/name-44.wav":"voices-17.js","audio/names/name-45.wav":"voices-17.js","audio/names/name-46.wav":"voices-17.js","audio/names/name-47.wav":"voices-18.js","audio/names/name-48.wav":"voices-18.js","audio/names/name-49.wav":"voices-18.js","audio/names/name-50.wav":"voices-19.js","audio/names/name-51.wav":"voices-19.js","audio/names/name-52.wav":"voices-19.js","audio/names/name-53.wav":"voices-20.js","audio/names/name-54.wav":"voices-20.js","audio/names/name-55.wav":"voices-20.js","audio/names/name-56.wav":"voices-21.js","audio/names/name-57.wav":"voices-21.js","audio/names/name-58.wav":"voices-21.js","audio/names/name-59.wav":"voices-22.js","audio/names/name-60.wav":"voices-22.js"};

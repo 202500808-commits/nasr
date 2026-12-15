@@ -3,6 +3,10 @@
  "batches": [
   "data/math-t1.json",
   "data/science-t1.json",
-  "data/arabic-t1.json"
+  "data/arabic-t1.json",
+  "data/philosophy-t1.json",
+  "data/english1-t1-a.json",
+  "data/english1-t1-b.json",
+  "data/english1-t1-c.json"
  ]
 }

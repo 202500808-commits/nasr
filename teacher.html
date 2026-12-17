@@ -42,16 +42,27 @@ const list=(host,items,empty='لسه مفيش نتايج.')=>{
 const show=(sel)=>{for(const el of document.querySelectorAll('[data-screen]')) el.hidden=('#'+el.id!==sel);window.scrollTo(0,0);};
 
 let session=null,busy=false;
+let renewing=null;
+const renew=async()=>{
+ const rt=(session&&session.refresh)||((JSON.parse(safeStore(localStorage,'teacher')||'null')||{}).refresh);
+ if(!rt)throw Error('no_refresh');
+ if(!renewing)renewing=req('/auth/v1/token?grant_type=refresh_token',{refresh_token:rt}).finally(()=>{renewing=null});
+ const out=await renewing;
+ if(!out||!out.access_token)throw Error('no_token');
+ session={token:out.access_token,expires:Date.now()+(out.expires_in||3600)*1000,refresh:out.refresh_token||rt};
+ safeStore(localStorage,'teacher',JSON.stringify(session));
+ return session;
+};
 const endSession=()=>{session=null;safeStore(localStorage,'teacher',null);$('#privateLink').value='';$('#inviteBox').hidden=true;$('#classes').replaceChildren();for(const id of ['ranked','started','notFinished','globalProgress'])$('#'+id).replaceChildren();$('#passcode').value='';show('#login');};
 initUnits($('#unit'));
-const authorise=async fresh=>{session=fresh;if(!session?.token||session.expires<Date.now()+30000)throw Error('expired');await rpc('teacher_access',{},session.token);safeStore(localStorage,'teacher',JSON.stringify(session));show('#teacher');setTab('Roster');classes().catch(handleTeacherError);globalProgress(0);loadRoster().catch(()=>{});};
+const authorise=async fresh=>{session=fresh;if(!session||!session.token||session.expires<Date.now()+30000){if(!session||!session.refresh)throw Error('expired');await renew();}await rpc('teacher_access',{},session.token);safeStore(localStorage,'teacher',JSON.stringify(session));show('#teacher');setTab('Roster');classes().catch(handleTeacherError);globalProgress(0);loadRoster().catch(()=>{});};
 const handleTeacherError=(e)=>{if(/expired|jwt|teacher_required/i.test(e?.message||'')){endSession();msg('الجلسة انتهت. سجّل دخولك تاني.',true)}else showError()};
 $('#loginForm').onsubmit=async ev=>{ev.preventDefault();if(busy)return;busy=true;const b=ev.currentTarget.querySelector('button');b.disabled=true;msg('');
  const email=$('#email').value.trim(),password=$('#passcode').value;$('#passcode').value='';
- try{const result=await req('/auth/v1/token?grant_type=password',{email,password});await authorise({token:result.access_token,expires:Date.now()+result.expires_in*1000});}
+ try{const result=await req('/auth/v1/token?grant_type=password',{email,password});await authorise({token:result.access_token,expires:Date.now()+result.expires_in*1000,refresh:result.refresh_token});}
  catch(e){endSession();msg('الدخول مش متاح. اتأكد من البريد وكلمة السر.',true)}finally{busy=false;b.disabled=false}};
 $('#logout').onclick=()=>{const t=session?.token;endSession();msg('');if(t)req('/auth/v1/logout',{},t).catch(()=>{});};
-const teacher=(op,body={})=>{if(!session||Date.now()>=session.expires)throw Error('expired');return rpc(op,body,session.token)};
+const teacher=async(op,body={})=>{if(!session)throw Error('expired');if(Date.now()>=session.expires-30000){try{await renew()}catch(e){throw Error('expired')}}return rpc(op,body,session.token)};
 function makeLink(data){const u=new URL('class.html',location.href);u.hash=data.join_code;$('#privateLink').value=u.toString();$('#inviteBox').hidden=false;}
 async function classes(focus){const all=await teacher('list_classes');const sel=$('#classes');const prev=focus||sel.value;sel.replaceChildren();
  if(!all.length){addOption(sel,'لسه مفيش فصول','');$('#rotate').hidden=true;$('#stats').hidden=true;return}

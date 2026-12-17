@@ -42,9 +42,9 @@ const list=(host,items,empty='لسه مفيش نتايج.')=>{
 const show=(sel)=>{for(const el of document.querySelectorAll('[data-screen]')) el.hidden=('#'+el.id!==sel);window.scrollTo(0,0);};
 
 let session=null,busy=false;
-const endSession=()=>{session=null;safeStore(sessionStorage,'teacher',null);$('#privateLink').value='';$('#inviteBox').hidden=true;$('#classes').replaceChildren();for(const id of ['ranked','started','notFinished','globalProgress'])$('#'+id).replaceChildren();$('#passcode').value='';show('#login');};
+const endSession=()=>{session=null;safeStore(localStorage,'teacher',null);$('#privateLink').value='';$('#inviteBox').hidden=true;$('#classes').replaceChildren();for(const id of ['ranked','started','notFinished','globalProgress'])$('#'+id).replaceChildren();$('#passcode').value='';show('#login');};
 initUnits($('#unit'));
-const authorise=async fresh=>{session=fresh;if(!session?.token||session.expires<Date.now()+30000)throw Error('expired');await rpc('teacher_access',{},session.token);safeStore(sessionStorage,'teacher',JSON.stringify(session));show('#teacher');setTab('Roster');classes().catch(handleTeacherError);globalProgress(0);loadRoster().catch(()=>{});};
+const authorise=async fresh=>{session=fresh;if(!session?.token||session.expires<Date.now()+30000)throw Error('expired');await rpc('teacher_access',{},session.token);safeStore(localStorage,'teacher',JSON.stringify(session));show('#teacher');setTab('Roster');classes().catch(handleTeacherError);globalProgress(0);loadRoster().catch(()=>{});};
 const handleTeacherError=(e)=>{if(/expired|jwt|teacher_required/i.test(e?.message||'')){endSession();msg('الجلسة انتهت. سجّل دخولك تاني.',true)}else showError()};
 $('#loginForm').onsubmit=async ev=>{ev.preventDefault();if(busy)return;busy=true;const b=ev.currentTarget.querySelector('button');b.disabled=true;msg('');
  const email=$('#email').value.trim(),password=$('#passcode').value;$('#passcode').value='';
@@ -120,7 +120,7 @@ $('#cAdd').onclick=async()=>{const kind=$('#cKind').value,body=$('#cBody').value
  $('#cBody').value='';$('#cUrl').value='';editingId=null;$('#cAdd').textContent='أضف'};
 $('#tabContent').onclick=()=>setTab('Content');
 
-try{const existing=JSON.parse(safeStore(sessionStorage,'teacher')||'null');if(existing)authorise(existing).catch(()=>endSession());}catch(e){endSession();}
+try{const existing=JSON.parse(safeStore(localStorage,'teacher')||'null');if(existing)authorise(existing).catch(()=>endSession());}catch(e){endSession();}
 </script></body></html>
 
 

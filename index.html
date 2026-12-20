@@ -357,6 +357,7 @@ let registrationBusy=false, syncing=false;
 function reportStatus(target,text){const el=$(target);el.textContent=text;el.hidden=!text;}
 const secureToken=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
 async function openCall(action,body){const r=await fetch(OPEN_CFG.url+'/rest/v1/rpc/nasr_open_'+action,{method:'POST',headers:{apikey:OPEN_CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});const data=await r.json();if(!r.ok)throw Error(data?.message||'request_failed');return data;}
+async function pushGender(g){try{if(!/^[a-f0-9]{64}$/.test(S.openToken||''))return;await openCall('set_gender',{p_token:S.openToken,p_gender:g||''})}catch(e){}}
 function markProgress(n,done=false){if(!S.openRegistered||!Number.isInteger(n)||n<1||n>13)return;S.openQueue??={};S.openQueue[n]=!!S.openQueue[n]||done;save();syncProgress();}
 async function syncProgress(){if(!S.openRegistered||syncing||!Object.keys(S.openQueue||{}).length)return;syncing=true;
  try{for(const [unit,done] of Object.entries(S.openQueue)){await openCall('progress',{p_token:S.openToken,p_unit:+unit,p_completed:done});if(S.openQueue[unit]===done)delete S.openQueue[unit];save();}reportStatus('#progressStatus','');}
@@ -934,7 +935,6 @@ function renderSubjects(){
   recordBoard();
 
   /* ---------- teacher content blocks ---------- */
-  async function pushGender(g){try{if(!/^[a-f0-9]{64}$/.test(S.openToken||''))return;await openCall('set_gender',{p_token:S.openToken,p_gender:g||''})}catch(e){}}
   async function loadContent(){try{
     const r=await fetch(OPEN_CFG.url+'/rest/v1/rpc/nasr_content',{method:'POST',headers:{apikey:OPEN_CFG.key,'Content-Type':'application/json'},body:'{}',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
     if(!r.ok)return;const rows=await r.json();if(!Array.isArray(rows)||!rows.length)return;

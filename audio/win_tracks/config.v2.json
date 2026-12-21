@@ -1,0 +1,58 @@
+{
+  "version": 3,
+  "howTo": "Each key is the subjectId the game already uses, plus 'programming' for the programming book and its JavaScript / C++ / general-code tracks. 'file' is that subject's own win track: it plays when the student answered more than six questions correctly. 'tag' is a short sung line that would play after the name song; it is empty for every subject now and left here in case it is wanted again. 'congrats' plays after everything else, for every subject. The student's name song always plays first. An empty string means not used. Changing one subject's audio is this file only, no code change.",
+  "default": {
+    "mode": "name_song"
+  },
+  "congrats": "audio/win_tracks/congrats.mp3",
+  "subjects": {
+    "Math": {
+      "tag": ""
+    },
+    "History": {
+      "tag": ""
+    },
+    "Arabic": {
+      "tag": ""
+    },
+    "Antarah": {
+      "tag": ""
+    },
+    "programming": {
+      "file": "audio/win_tracks/programming.mp3"
+    },
+    "Science": {
+      "file": "audio/win_tracks/science.mp3"
+    },
+    "English1": {
+      "file": "audio/win_tracks/school_a.mp3"
+    },
+    "English2": {
+      "file": "audio/win_tracks/school_a.mp3"
+    },
+    "French1": {
+      "file": "audio/win_tracks/school_a.mp3"
+    },
+    "French2": {
+      "file": "audio/win_tracks/school_a.mp3"
+    },
+    "German2": {
+      "file": "audio/win_tracks/school_a.mp3"
+    },
+    "Spanish2": {
+      "file": "audio/win_tracks/school_a.mp3"
+    },
+    "Italian2": {
+      "file": "audio/win_tracks/school_a.mp3"
+    },
+    "Philosophy": {
+      "file": "audio/win_tracks/school_b.mp3"
+    },
+    "Islamic": {
+      "file": "audio/win_tracks/school_b.mp3"
+    },
+    "Christian": {
+      "file": "audio/win_tracks/school_b.mp3"
+    }
+  }
+}

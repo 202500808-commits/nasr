@@ -561,6 +561,7 @@ function fillRound(items,want,extras){
 
 let Q=null;
 function beginQuiz(items,title,opts){
+ if(!winConfigOk)loadWinTracks();
   nextMascot();
   stopWinAudio();
   Q={items,idx:0,correct:0,streak:0,pts:0,title,key:opts&&opts.key||'',again:opts&&opts.again||null,subject:(opts&&opts.subject)||'',subjectLabel:(opts&&opts.subjectLabel)||'',wrong:[]};
@@ -862,7 +863,7 @@ function playLine(key,after){
  });
 }
 let nameSongs=new Map(), nameVariants=new Map(), songPacks=[];
-let winTracks={}, winNameRules=[], winCongrats='', winToken=0, winTagPlayer=null;
+let winTracks={}, winNameRules=[], winCongrats='', winToken=0, winTagPlayer=null, winConfigOk=false, winConfigLoading=null;
 const songPackLoads=new Map(), songURLs=new Map();
 function loadSongPack(i){
  if(!songPackLoads.has(i))songPackLoads.set(i,new Promise(res=>{
@@ -893,30 +894,57 @@ function loadNameSongs(){fetch('audio/name_songs/index.json',{cache:'no-cache'})
  nameSongs=m;nameVariants=vm;songPacks=(j&&Array.isArray(j.packs))?j.packs:[];songURLs.clear();
 }).catch(()=>{})}
 function loadWinTracks(){
- fetch('audio/win_tracks/config.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+ if(winConfigLoading)return winConfigLoading;
+ winConfigLoading=fetch('audio/win_tracks/config.json',{cache:'no-store'}).then(r=>{
+  if(!r.ok)throw Error('config_http_'+r.status);
+  return r.json();
+ }).then(j=>{
   winTracks=(j&&j.subjects&&typeof j.subjects==='object')?j.subjects:{};
   winNameRules=(j&&Array.isArray(j.names))?j.names.filter(n=>n&&typeof n==='object'&&typeof n.file==='string'&&n.file):[];
   winCongrats=(j&&typeof j.congrats==='string')?j.congrats:'';
+  winConfigOk=true;
   const warm=[winCongrats];
   for(const n of winNameRules)warm.push(n.file);
   for(const k in winTracks){const t=winTracks[k];if(!t||typeof t!=='object')continue;
    if(typeof t.file==='string'&&t.file)warm.push(t.file);
    if(typeof t.tag==='string'&&t.tag)warm.push(t.tag);}
   for(const u of warm){if(!u)continue;try{const a=new Audio();a.preload='auto';a.src=u}catch(e){}}
- }).catch(()=>{winTracks={};winCongrats=''})
+  return true;
+ }).catch(e=>{
+  winConfigLoading=null;winConfigOk=false;
+  if(!Object.keys(winTracks).length)winCongrats='';
+  console.warn('win audio: config.json did not load',e&&e.message||e);
+  return false;
+ });
+ return winConfigLoading;
 }
 function winTrack(subject){const t=subject?winTracks[subject]:null;return (t&&typeof t==='object')?t:null}
 function stopWinAudio(){winToken++;if(winTagPlayer){try{winTagPlayer.pause()}catch(e){}winTagPlayer=null}}
+function playUrlSafe(url,token,onDone,onFail){
+ const a=new Audio(url);winTagPlayer=a;
+ let settled=false;
+ const done=()=>{if(settled)return;settled=true;if(winTagPlayer===a)winTagPlayer=null;onDone()};
+ const viaVoices=why=>{
+  if(settled)return;settled=true;if(winTagPlayer===a)winTagPlayer=null;
+  if(token!==winToken||!S.sound)return;
+  console.warn('win audio: '+url+' did not start ('+why+'), retrying on the speech element');
+  try{
+   voices.onended=()=>{if(token===winToken)onDone()};
+   voices.src=url;
+   voices.play().catch(e=>{console.warn('win audio: '+url+' refused on the speech element too ('+(e&&e.name||e)+')');if(token===winToken)onFail()});
+  }catch(e){if(token===winToken)onFail()}
+ };
+ a.onended=done;
+ a.onerror=()=>viaVoices('load error');
+ try{a.play().catch(e=>viaVoices('play rejected: '+(e&&e.name||e)))}catch(e){viaVoices('constructor failed')}
+ return a;
+}
 function playWinQueue(urls,token){
  if(!S.sound||token!==winToken)return;
  const url=urls.shift();
  if(!url)return;
- try{
-  const a=new Audio(url);winTagPlayer=a;
-  const step=()=>{if(winTagPlayer===a)winTagPlayer=null;if(token===winToken)playWinQueue(urls,token)};
-  a.onended=step;a.onerror=step;
-  a.play().catch(step);
- }catch(e){}
+ const step=()=>{if(token===winToken)playWinQueue(urls,token)};
+ playUrlSafe(url,token,step,step);
 }
 function nameKey(n){const first=String(n||'').trim().match(/^(?:عبد\s+(?:الرحمن|الله)|\S+)/)?.[0]||'';return first.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s]/g,'').replace(/[آأإ]/g,'ا').replace(/ى/g,'ي')}
 function songOrder(key){
@@ -970,14 +998,17 @@ function winNameRule(){
 function playFirst(urls,token,onFail){
  if(!S.sound||token!==winToken)return;
  const url=urls.shift();
- if(!url){onFail();return}
- try{
-  const a=new Audio(url);winTagPlayer=a;
-  const ok=()=>{if(winTagPlayer===a)winTagPlayer=null;if(token===winToken)playWinQueue([winCongrats].filter(Boolean),token)};
-  const bad=()=>{if(winTagPlayer===a)winTagPlayer=null;if(token===winToken)playFirst(urls,token,onFail)};
-  a.onended=ok;a.onerror=bad;
-  a.play().catch(bad);
- }catch(e){playFirst(urls,token,onFail)}
+ if(!url){console.warn('win audio: no playable file left, falling back to the name song');onFail();return}
+ let settled=false, watchdog=0;
+ const finish=()=>{if(settled)return;settled=true;if(watchdog){clearTimeout(watchdog);watchdog=0}};
+ const ok=()=>{if(settled)return;finish();if(token===winToken)playWinQueue([winCongrats].filter(Boolean),token)};
+ const bad=()=>{if(settled)return;finish();if(token===winToken)playFirst(urls,token,onFail)};
+ const a=playUrlSafe(url,token,ok,bad);
+ const armed=()=>{const dur=isFinite(a.duration)&&a.duration>0?a.duration:20;
+  if(watchdog)clearTimeout(watchdog);
+  watchdog=setTimeout(()=>{if(!settled){console.warn('win audio: '+url+' never reported an end, moving on');bad()}},Math.round(dur*1000)+2500)};
+ a.onloadedmetadata=armed;
+ if(isFinite(a.duration)&&a.duration>0)armed();
 }
 function playWinSound(subject){
  if(!S.sound)return;
@@ -1014,9 +1045,16 @@ function playWinSound(subject){
   if(track){playWinQueue([track,winCongrats].filter(Boolean),token);return}
   nameSong();
  };
- const rule=winNameRule();
- if(rule){playFirst([rule.file],token,normal);return}
- normal();
+ const start=()=>{
+  const rule=winNameRule();
+  if(rule){playFirst([rule.file],token,nameSong);return}
+  normal();
+ };
+ if(!winConfigOk&&!winNameRules.length){
+  loadWinTracks().then(()=>{if(token===winToken)start()});
+  return;
+ }
+ start();
 }
 
 function greet(){
@@ -1140,7 +1178,7 @@ function wireInstall(){
  if(close)close.onclick=()=>{if(hint)hint.hidden=true;try{localStorage.setItem('a2hs-off','1')}catch(e){}};
 }
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
- window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+ window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch(e){}}).catch(e=>console.warn('service worker did not register',e&&e.message||e))});
 }
 
 /* ---------- boot ---------- */

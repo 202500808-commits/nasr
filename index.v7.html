@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1519">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سنتر نصر">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<title>سنتر نصر | لعبة أولى ثانوي</title>
+<style>
+:root{
+  --bg:#0b1013; --card:#121a1e; --ink:#e6f1ec; --muted:#8ba0a4;
+  --accent:#3ddc84; --accent-b:#22d3ee; --accent-2:#16221f; --accent-ink:#06120b;
+  --ok:#4fbf95; --ok-2:#152a24; --bad:#d97a7a; --bad-2:#2a1a1c;
+  --line:#22303a; --chip:#1a252c; --radius:10px;
+  --shadow:0 8px 20px -16px #000;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+body.theme-girl{
+  --bg:#0d0b10; --card:#171219; --ink:#f4eaf1; --muted:#a894a4;
+  --accent:#f472b6; --accent-b:#a78bfa; --accent-2:#231a24; --accent-ink:#1a0a12;
+  --ok:#8fc9a8; --ok-2:#1b2a22; --bad:#d98a8a; --bad-2:#2a1a1c;
+  --line:#2b222a; --chip:#241c22;
+  --shadow:0 8px 20px -16px #000;
+}
+.brand-mark{width:26px;height:26px;border-radius:7px;object-fit:contain;background:#e9e4d8;border:1px solid #3a4a44;padding:2px;flex:0 0 auto;box-shadow:0 0 0 1px rgba(61,220,132,.12),0 2px 10px -6px #000}
+.welcome-mark{width:64px;height:64px;border-radius:14px;object-fit:contain;background:#e9e4d8;border:1px solid #3a4a44;padding:4px;margin:0 auto 10px;display:block;box-shadow:0 0 0 1px rgba(34,211,238,.14),0 10px 26px -18px #000}
+.about-instructor{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.about-instructor img{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:50% 18%;flex:0 0 auto;border:1px solid color-mix(in srgb,var(--accent-b) 60%,transparent);background:#1b262b;box-shadow:0 0 0 3px rgba(34,211,238,.10)}
+.about-copy{min-width:0;text-align:right}
+.about-label{font-family:var(--mono);direction:ltr;display:block;font-size:10px;letter-spacing:.14em;color:var(--accent-b);margin-bottom:2px}
+.about-name{display:block;font-size:13px;color:var(--ink);margin-bottom:4px}
+.about-copy p{margin:0;font-size:12px;line-height:1.7;color:#c3d2d4}
+.avatar-sm{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid var(--accent);flex:0 0 auto;margin-inline-end:10px;background:var(--accent-2)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); min-height:100vh; -webkit-text-size-adjust:100%;
+  background-image:radial-gradient(circle at 50% -10%,rgba(61,220,132,.08),transparent 55%);
+}
+body.theme-girl{background-image:radial-gradient(circle at 50% -10%,rgba(244,114,182,.08),transparent 55%)}
+#app{max-width:560px;margin:0 auto;padding:18px 16px 40px;min-height:100vh}
+.screen{display:none;animation:in .22s ease}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.m{font-family:var(--mono);direction:ltr;unicode-bidi:embed;font-size:.93em;color:var(--accent)}.mx{direction:ltr;unicode-bidi:isolate;white-space:nowrap}.fail-line{margin-top:8px;padding:7px 9px;border-radius:7px;background:color-mix(in srgb,var(--bad) 16%,transparent);border:1px solid var(--bad);color:var(--ink);font-size:13px;line-height:1.5}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.4}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--line);padding:16px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  border:1px solid var(--accent);border-radius:8px;padding:13px 16px;font:inherit;font-weight:700;
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;letter-spacing:.2px;
+}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sm{padding:8px 12px;font-size:13px;width:auto}
+.mascot{font-size:38px;line-height:1}
+.badge{background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-family:var(--mono);font-size:12px;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+.xpbar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden}
+.xpbar>i{display:block;height:100%;background:var(--accent);transition:width .45s}
+.chrome{display:flex;gap:6px;align-items:center;padding:0 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dot.r{background:#7a4a4a}.dot.y{background:#7a6a45}.dot.g{background:#45735f}
+.chrome .fn{font-family:var(--mono);font-size:11px;color:var(--muted);margin-inline-start:auto;direction:ltr}
+.cursor{display:inline-block;width:8px;height:16px;background:var(--accent);vertical-align:-2px;animation:blink 1.1s steps(1) infinite;margin-inline-start:4px}
+@keyframes blink{50%{opacity:0}}
+.ugrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.utile{display:flex;flex-direction:column;gap:6px;align-items:flex-start;width:100%;font:inherit;color:var(--ink);text-align:right;padding:12px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);cursor:pointer}
+.utile:active{border-color:var(--accent)}
+.utile .n{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.utile .t{font-weight:700;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
+.utile .p{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.unit{display:flex;align-items:center;gap:12px;width:100%;font:inherit;color:var(--ink);text-align:right;padding:13px 14px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);margin-bottom:8px;cursor:pointer}
+.unit:active{border-color:var(--accent)}
+.unum{width:36px;height:36px;border-radius:6px;background:var(--chip);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;color:var(--accent)}
+.ring{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:10px;background:conic-gradient(var(--accent) var(--p,0%),var(--chip) 0);color:var(--ink)}
+.ring>span{background:var(--card);width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.lesson{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:var(--ink);text-align:right;padding:12px 14px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);margin-bottom:8px;cursor:pointer}
+.stars{font-size:12px;letter-spacing:1px;color:var(--accent)}
+.qmeta{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pill{background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-family:var(--mono);font-size:12px}
+.qbox{font-size:19px;font-weight:700;line-height:1.65;margin:4px 0 16px}
+.opt{
+  display:flex;gap:12px;align-items:center;width:100%;text-align:right;font:inherit;font-size:16px;
+  background:var(--card);border:1px solid var(--line);border-radius:8px;padding:13px;margin-bottom:8px;
+  color:var(--ink);cursor:pointer;
+}
+.opt:active{border-color:var(--accent)}
+.opt .k{font-family:var(--mono);font-size:11px;background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:4px 8px;flex:none;color:var(--muted)}
+.opt.ok{border-color:var(--ok);background:var(--ok-2)}
+.opt.bad{border-color:var(--bad);background:var(--bad-2)}
+.opt[disabled]{opacity:.9}
+.why{background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:13px;margin-top:6px;font-size:15px;line-height:1.7;display:none}
+.why.on{display:block}
+.big{font-size:52px;line-height:1}
+.center{text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{padding:18px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:inherit;font-weight:700;font-size:16px;color:var(--ink)}
+.choice.sel{border-color:var(--accent);background:var(--accent-2)}
+.choice .em{display:block;font-size:30px;margin-bottom:6px}
+input[type=text]{width:100%;padding:13px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font:inherit;font-size:16px;color:var(--ink);outline:none}
+input[type=text]:focus{border-color:var(--accent)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;width:38px;height:38px;font-size:16px;cursor:pointer;color:var(--ink)}
+.sect{margin:22px 0 10px;font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.4px}
+.boardrow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.boardrow.me{border-color:var(--accent)}
+.rank{font-family:var(--mono);font-weight:700;width:26px;text-align:center;color:var(--muted)}
+#gameArea{position:relative;height:320px;border-radius:10px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.bug{position:absolute;font-size:28px;cursor:pointer;user-select:none}
+.memgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mem{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-family:var(--mono);font-size:18px;font-weight:700;cursor:pointer;color:transparent}
+.mem.up{background:var(--accent-2);color:var(--accent);border-color:var(--accent)}
+.mem.done{background:var(--ok-2);color:var(--ok);border-color:var(--ok)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.brand{font-family:var(--mono);font-size:12px;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+
+[hidden]{display:none!important}.page-nav{margin-top:8px}.utile:disabled,.page-nav button:disabled{opacity:.52;cursor:default}.grow{min-width:0;overflow-wrap:anywhere}button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mascot-svg{width:62px;height:55px;vertical-align:middle}.qmeta .mascot-svg{width:54px;height:45px}.big .mascot-svg{width:115px;height:96px}.mascot-svg.ok{animation:bounce .45s ease}.mascot-svg.bad{animation:tilt .4s ease}@keyframes bounce{50%{transform:translateY(-7px) rotate(-6deg)}}@keyframes tilt{50%{transform:rotate(9deg)}}details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;margin:6px 0}summary{cursor:pointer;padding:5px;line-height:1.5}details .lesson{margin-top:6px}.source-ref{display:block;color:var(--accent);margin-top:7px}@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.welcome-hero{margin:3vh 0 18px}.welcome-characters{display:flex;justify-content:center;gap:0;margin-top:6px}.welcome-characters .mascot-svg{width:116px;height:99px}.welcome-characters .mascot-svg+.mascot-svg{margin-inline-start:-11px}.welcome-characters svg:nth-child(2) .character{animation-delay:-2.3s}.mascot-svg .character{transform-origin:center}.mascot-svg.idle .character{animation:idleFloat 4.8s ease-in-out infinite}.mascot-svg.idle .eyes,.mascot-svg.still .eyes{transform-box:fill-box;transform-origin:center;animation:look 5.2s ease-in-out infinite}.mascot-svg .mhand{transform-box:fill-box;transform-origin:0% 100%}.mascot-svg.idle .mhand{animation:wave 6.6s ease-in-out infinite}.mascot-svg.ok .mhand{animation:quickWave .58s ease-out 2}.xpbar{height:8px}.xpbar>i{border-radius:4px;transition:width .48s cubic-bezier(.2,.85,.25,1)}.progress-panel{border-color:color-mix(in srgb,var(--accent) 19%,var(--line))}.btn,.opt,.choice,.utile,.unit,.lesson,.iconbtn{transition:background-color .18s,border-color .18s,transform .18s}.why.on{animation:in .22s ease-out}.bug{border:0;background:none;padding:2px;animation:in .17s ease-out}.iconbtn{flex:0 0 38px}.unum{flex:none}.utile .t{-webkit-line-clamp:3;height:auto;min-height:38px}.mem{font-size:17px}.qbox,.opt,.why{overflow-wrap:anywhere} #hMascot{flex:none}.choice .em svg{width:65px;height:55px}
+@keyframes idleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes look{0%,41%,47%,100%{transform:scaleY(1)}44%{transform:scaleY(.1)}}@keyframes wave{0%,65%,83%,100%{transform:rotate(0)}70%,79%{transform:rotate(-22deg)}75%{transform:rotate(12deg)}}@keyframes quickWave{0%,100%{transform:rotate(0)}35%{transform:rotate(-27deg)}65%{transform:rotate(13deg)}}
+@media (max-width:345px){#app{padding-inline:12px}.qbox{font-size:17px}.opt{padding:10px}.badge{padding-inline:6px}}
+:root{--base:#131821;--bg:#171d26;--card:#1c222c;--chip:#222a36;--line:#303a48;--ink:#e3e8f1;--muted:#99a5b7;--accent:#8ac9bb;--accent-ink:#13251f;--accent-2:#253937;--purple:#c0a7df;--teal:#9ccbc3;--amber:#d7bc86;--console:#141a22;--status:#242d39}
+body.theme-girl{--base:#191720;--bg:#1c1923;--card:#241f2b;--chip:#2b2533;--line:#3b3245;--ink:#ede5f0;--muted:#b1a3bc;--accent:#daa6bc;--accent-ink:#281b25;--accent-2:#3c2b3c;--purple:#c7adda;--teal:#9fcac4;--amber:#d5b78b;--console:#1a1720;--status:#302739}
+body,body.theme-girl{background:var(--base);font-family:Tahoma,system-ui,sans-serif} #app{max-width:585px;padding:0;min-height:100svh;background:var(--bg);border-inline:1px solid var(--line)}.screen{padding:14px 14px 66px}.workbench{color:var(--muted);background:var(--base);border-bottom:1px solid var(--line);font-family:var(--mono);position:sticky;top:0;z-index:4}.work-title{display:flex;align-items:center;gap:8px;padding:10px 13px;font-size:11px}.work-title b{color:var(--ink);font-size:13px;letter-spacing:.7px}.work-logo{border:1px solid var(--line);color:var(--accent);background:var(--card);border-radius:5px;padding:2px 4px;font-weight:700}.work-slash{color:var(--purple)}.work-led{width:7px;height:7px;display:inline-block;background:var(--accent);border-radius:50%;margin-left:auto;opacity:.7}.work-tabs{display:flex;padding-left:8px;background:var(--console);border-top:1px solid var(--line)}.work-tab{box-sizing:border-box;display:flex;gap:7px;align-items:center;border:0;border-radius:0;border-top:2px solid transparent;border-right:1px solid var(--line);padding:8px 10px;background:var(--console);color:var(--muted);font:11px var(--mono)}.work-tab b{font-weight:500}.work-tab span{color:var(--amber);font-weight:700}.work-tab.active{color:var(--ink);background:var(--card);border-top-color:var(--accent)}button.work-tab{cursor:pointer}.work-status{height:29px;max-width:585px;position:fixed;z-index:4;bottom:0;left:50%;transform:translateX(-50%);width:100%;display:flex;align-items:center;gap:14px;padding:0 11px;background:var(--status);color:var(--ink);font:11px var(--mono);border-top:1px solid var(--line)}.work-status span{display:flex;align-items:center;gap:4px;white-space:nowrap}.work-status svg,.work-mode{color:var(--accent)}.work-mode{margin-left:auto}.home-title{padding:1px 0 0;margin-bottom:9px}.home-title .mascot-svg{width:59px;height:49px}.home-title h2{font-size:17px!important}.home-title .small{font-size:11px}.iconbtn{border-radius:6px;background:var(--base);width:35px;height:35px;flex-basis:35px}.card{border-radius:8px;box-shadow:none}.progress-panel{padding:9px 12px!important}.progress-panel .chrome{padding:0 0 7px;margin-bottom:8px}.progress-panel .row{margin-bottom:6px!important}.xpbar{height:5px}.badge{background:var(--base)}
+.section-code{font:11px var(--mono);color:var(--muted);padding:12px 0 8px;display:flex;gap:7px;align-items:center;line-height:1.5}.section-code b{color:var(--amber);font-weight:600}.section-code bdi{margin-left:auto;line-height:1.4;letter-spacing:0;font-family:Tahoma,system-ui,sans-serif}.code-icon{color:var(--accent);font-size:14px}.git-graph{position:relative;padding-left:25px;display:grid;gap:6px}.git-graph::before{content:'';position:absolute;left:8px;top:7px;bottom:16px;width:2px;background:var(--line)}.git-entry{position:relative}.git-point{position:absolute;left:-22px;top:17px;width:12px;height:12px;border-radius:50%;border:2px solid var(--muted);background:var(--base)}.git-point::after{content:'';position:absolute;left:10px;top:3px;width:10px;border-top:1px solid var(--line)}.git-entry.live .git-point,.git-entry.done .git-point{border-color:var(--accent);background:var(--accent-2);box-shadow:0 0 0 2px var(--accent-2)}.git-entry.done .git-point{background:var(--accent)}.git-entry.locked .git-point{border-color:var(--line)}.git-entry.live .snippet{border-color:var(--accent)}.snippet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 5px;align-items:center;text-align:left;padding:6px 8px;border-radius:6px;font:11px var(--mono);position:relative;min-height:63px}.snippet:disabled{opacity:.68}.snippet-id,.snippet-end{color:var(--muted)}.snippet-comment{grid-column:1/3;color:var(--muted);display:flex;gap:5px;align-items:baseline;line-height:1.5;margin-left:6px;min-width:0}.snippet-comment bdi{font-family:Tahoma,system-ui,sans-serif;color:var(--ink);font-size:12px}.snippet-state{color:var(--amber);font-size:9px;letter-spacing:.4px}.locked .snippet-state{color:var(--muted)}.snippet-end{font-size:10px;line-height:9px}.syn-key{color:var(--purple)}.syn-fn{color:var(--teal)}.syn-num{color:var(--amber)}.syn-comment{color:var(--muted)}.btn.run{display:flex;justify-content:space-between;direction:ltr;text-align:left;margin:10px 0 0;min-height:42px;padding:8px 11px;border-radius:6px;font-size:12px}.run code{font:700 12px var(--mono);white-space:nowrap}.run>span{direction:rtl}.btn.run:disabled{opacity:.45;cursor:not-allowed}.unit,.lesson{border-radius:6px;padding-block:8px}.unit .unum{height:30px;width:34px}.unit{gap:8px}.page-nav,.page-nav button{font:11px var(--mono)}.page-nav button{padding:5px 9px}
+#s-quiz .top{margin-bottom:8px}#s-quiz .qmeta{margin:0 0 5px}#s-quiz .qmeta .mascot-svg{width:49px;height:40px}.code-pane{padding:0 0 7px;border-radius:8px;overflow:hidden}.editor-crumb{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--base);border-bottom:1px solid var(--line);font:10px var(--mono);color:var(--muted)}.code-line{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:baseline;font:13px/1.6 var(--mono);margin:4px 0}.code-line code{white-space:pre-wrap}.line-no{width:28px;justify-self:start;align-self:stretch;text-align:right;flex:none;padding-right:5px;user-select:none;color:var(--muted);opacity:.75;font:10px/1.7 var(--mono);border-right:1px solid var(--line)}.prompt-line{background:var(--chip);padding:5px 7px 5px 0}.qbox{font-size:16px;line-height:1.5;display:inline;font-family:Tahoma,system-ui,sans-serif;font-weight:700}.code-pane .opt{display:grid;grid-template-columns:28px 29px minmax(0,1fr);gap:7px;align-items:center;direction:ltr;padding:0 7px 0 0;margin:3px 0 3px 0;text-align:left;border:1px solid transparent;border-radius:0;min-height:35px;background:transparent;font-size:13px}.code-pane .opt .k{width:28px;text-align:center;color:var(--amber);border:0;background:transparent;padding:0}.option-text{text-align:start;line-height:1.55;padding:4px 3px;min-width:0;overflow-wrap:anywhere}.code-pane .opt.selected{background:var(--accent-2);border-color:var(--accent)}.code-pane .opt.ok{background:var(--ok-2);border-color:var(--ok)}.code-pane .opt.bad{background:var(--bad-2);border-color:var(--bad)}.console{margin-top:10px;background:var(--console);border:1px solid var(--line);border-radius:8px;overflow:hidden}.console-label{display:flex;gap:8px;padding:7px 9px;border-bottom:1px solid var(--line);color:var(--muted);font:10px var(--mono)}.console-label b{color:var(--accent)}.console .why{margin:0;padding:7px 9px;border:0;background:transparent;font-size:13px}.console .why>div{text-align:right}.console-output{display:block;font-size:11px;margin-bottom:3px;color:var(--ok)}.console-output.error{color:var(--bad)}
+.welcome-hero{margin-top:0}.work-status{padding-bottom:env(safe-area-inset-bottom,0px);height:calc(29px + env(safe-area-inset-bottom,0px))}.home-title .small,.section-code bdi,.snippet-comment bdi{font-family:Tahoma,system-ui,sans-serif}.home-title .mascot-svg{width:59px}.sect{letter-spacing:0}
+
+.full-comment{display:grid;grid-template-columns:15px minmax(0,1fr);gap:7px;align-items:start;min-width:0}.prompt-line .qbox{display:block;margin:0;font-size:14px;font-weight:600;line-height:1.65;white-space:normal;text-overflow:clip;overflow:visible;overflow-wrap:anywhere;text-align:start;min-width:0}.prompt-line .syn-comment{line-height:1.8}
+
+.author-file{margin:12px auto 0;text-align:center;color:var(--muted);font:11px var(--mono);line-height:1.5}.work-credit{color:var(--muted);margin-left:auto;white-space:nowrap}.work-led{margin-left:2px}.work-status{gap:clamp(5px,2vw,13px)}.status-author{margin-left:auto;color:var(--accent)}.work-mode{margin-left:0!important}@media(max-width:350px){.work-title{font-size:10px;gap:5px}.work-credit{font-size:9px}.work-status{font-size:10px}.work-mode{display:none!important}}
+#s-quiz .qmeta .mascot-svg{width:62px;height:53px}.mascot-svg.idle .character{animation:idleNew 3.4s ease-in-out infinite}.mascot-svg.idle .eyes,.mascot-svg.still .eyes{animation:blinkNew 3.9s ease-in-out infinite}.mascot-svg.idle .mhand{animation:waveNew 4.9s ease-in-out infinite}.mascot-svg.ok{animation:joy .62s ease}.mascot-svg.bad{animation:wobble .56s ease}
+@keyframes idleNew{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-5px) rotate(-3deg)}68%{transform:translateY(-2px) rotate(2deg)}}@keyframes blinkNew{0%,34%,43%,78%,85%,100%{transform:scaleY(1)}38%,82%{transform:scaleY(.08)}}@keyframes waveNew{0%,48%,76%,100%{transform:rotate(0)}55%,69%{transform:rotate(-27deg)}62%{transform:rotate(14deg)}}@keyframes joy{0%,100%{transform:scale(1)}32%{transform:translateY(-9px) rotate(-8deg) scale(1.1)}60%{transform:translateY(-3px) rotate(5deg)}}@keyframes wobble{0%,100%{transform:rotate(0)}26%{transform:rotate(-9deg)}50%{transform:rotate(7deg)}72%{transform:rotate(-3deg)}}
+.code-pane .prompt-line{background:none;padding-block:3px}.prompt-line .full-comment{align-items:start;grid-template-columns:15px minmax(0,1fr);gap:5px}.question-frame{border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));background:var(--chip);border-radius:8px;padding:7px 9px 9px;min-width:0}.question-label{display:block;text-align:right;color:var(--accent);font-size:10px;font-weight:700;font-family:Tahoma,system-ui,sans-serif;margin-bottom:2px}.prompt-line .qbox{font-size:clamp(17px,4.5vw,21px);line-height:1.52;font-weight:750;overflow-wrap:anywhere;white-space:normal}
+.code-pane .opt{border:1px solid var(--line);border-radius:7px;min-height:43px;width:calc(100% - 14px);margin:5px 7px;background:var(--base);grid-template-columns:22px 34px minmax(0,1fr);gap:7px;font-size:14px;animation:option-in .38s cubic-bezier(.2,.78,.3,1) both;animation-delay:var(--stagger,0ms)}.code-pane .opt .line-no{width:22px}.code-pane .opt .option-text{padding:7px 4px;line-height:1.55}.code-pane .opt .k{padding:3px 2px;background:var(--chip);border:1px solid var(--line);border-radius:4px;width:34px}.code-pane .opt.selected .k{color:var(--accent);border-color:var(--accent);background:var(--accent-2)}.code-pane .opt.selected{box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-2)}@keyframes option-in{from{opacity:0;transform:translateY(8px);scale:.975}to{opacity:1;transform:translateY(0);scale:1}}
+.option-grip{position:fixed;z-index:8;width:48px;height:44px;pointer-events:none;transform-origin:30% 50%;filter:drop-shadow(0 3px 2px #0008)}.option-grip .mascot-svg{width:47px;height:41px}.grip-pinch{position:absolute;width:10px;height:8px;right:0;bottom:9px;background:var(--accent);border:1px solid var(--base);border-radius:6px;transform:rotate(-18deg)}.option-grip.soft-fail .grip-pinch{background:var(--bad)}.option-grip .grip-pinch::after{content:'';position:absolute;top:3px;left:1px;width:7px;border-top:1px solid var(--base);opacity:.6}
+
+.wincard{position:relative;margin-top:4vh;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 12px 34px rgba(0,0,0,.38)}
+.wincard.has-bg{background-image:linear-gradient(180deg,rgba(9,13,19,.62),rgba(9,13,19,.90)),url('img/teacher.jpg');background-size:cover;background-position:center 26%}
+.wc-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);font:11px var(--mono);color:var(--muted);direction:ltr}
+.wc-dots{display:inline-flex;gap:5px}.wc-dots i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block}
+.wc-tag{margin-left:auto;color:var(--accent);border:1px solid var(--line);border-radius:4px;padding:1px 6px;letter-spacing:.5px}
+.wc-body{display:flex;gap:13px;align-items:center;padding:14px}
+.wc-ava{width:66px;height:66px;border-radius:12px;overflow:hidden;border:1px solid var(--accent);flex:0 0 auto;display:grid;place-items:center;background:var(--chip);font:700 26px Tahoma,system-ui,sans-serif;color:var(--accent)}
+.wc-ava img{width:100%;height:100%;object-fit:cover;display:block}
+.wc-code{flex:1;min-width:0;direction:ltr;text-align:left;font:12px/1.75 var(--mono)}
+.wc-line{display:flex;gap:8px;align-items:baseline}
+.wc-line .ln{color:var(--muted);opacity:.6;font-size:10px;min-width:15px;flex:0 0 auto}
+.wc-line code{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc-line b{color:var(--accent);font-weight:700}
+.wc-line .cm{color:var(--muted)}
+.wc-foot{padding:2px 14px 16px;text-align:center}
+.wc-foot .big{font-size:38px;line-height:1}
+
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.a2hs{display:flex;gap:8px;align-items:center;margin:8px 0 2px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--chip);font-size:12px;line-height:1.65;color:var(--muted)}
+.a2hs b{color:var(--ink)}
+.a2hs[hidden]{display:none}
+.a2hs .iconbtn{margin-inline-start:auto;flex:0 0 auto}
+.screen.on{animation:screenIn .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.wincard{animation:cardIn .5s cubic-bezier(.18,.9,.22,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.wc-ava{animation:avaPop .45s cubic-bezier(.2,1.4,.4,1) .12s both}
+@keyframes avaPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+#dStars{animation:starPop .5s cubic-bezier(.2,1.5,.4,1) .2s both}
+@keyframes starPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.opt.ok{animation:okPop .38s ease}
+@keyframes okPop{0%{transform:scale(1)}45%{transform:scale(1.03)}100%{transform:scale(1)}}
+.opt.bad{animation:badShake .42s ease}
+@keyframes badShake{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+.btn:active{transform:scale(.985)}
+.review{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.review[hidden]{display:none}
+.rv-head{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);font:11px var(--mono);color:var(--muted);direction:ltr}
+.rv-head code{color:var(--accent-b)}
+.rv-n{margin-left:auto;direction:rtl}
+.rv-item{padding:10px 12px;border-bottom:1px solid var(--line);animation:rvIn .32s ease both;animation-delay:calc(var(--i,0)*55ms)}
+.rv-item:last-child{border-bottom:0}
+.rv-q{font-size:14px;line-height:1.65;margin-bottom:4px}
+.rv-a{font-size:13px;line-height:1.6;color:var(--ink)}
+.rv-a b{color:var(--ok)}
+.rv-w{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.55}
+@keyframes rvIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+<meta name="apple-mobile-web-app-title" content="سنتر نصر"><link rel="apple-touch-icon" href="data:image/png;base64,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"><link rel="icon" type="image/png" href="data:image/png;base64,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">
+</head>
+<body class="theme-boy">
+<div id="app">
+<header class="workbench" dir="ltr">
+ <div class="work-title"><span class="work-logo">&lt;/&gt;</span><img class="brand-mark" src="https://202500808-commits.github.io/nasr-center/assets/logo.png" alt="سنتر نصر"><span class="work-slash">/</span><span>study-workspace</span><span class="work-credit">// Ahmed Nasr</span><span class="work-led" title="Local mode"></span></div>
+ <nav class="work-tabs" aria-label="ملفات اللعبة"><button id="tabHome" class="work-tab" type="button"><span>JS</span> home.js</button><div id="tabActive" class="work-tab active"><span>JS</span> <b id="fileTab">welcome.js</b></div></nav>
+</header>
+
+<!-- welcome -->
+<section id="s-welcome" class="screen on">
+  <div class="center welcome-hero">
+    <img class="welcome-mark" src="https://202500808-commits.github.io/nasr-center/assets/logo.png" alt="سنتر نصر">
+    <div class="welcome-characters" id="welcomeCharacters"></div><h1 style="font-size:28px;margin:4px 0 6px">أهلاً بيك في <bdi>سنتر نصر</bdi></h1>
+    <p class="muted" style="margin:0 0 22px">البرمجة والذكاء الاصطناعي — أولى ثانوي<span class="cursor"></span></p>
+  </div>
+  <div class="about-instructor" id="aboutBlock">
+    <img id="aboutPhoto" src="https://202500808-commits.github.io/ahmed-ICJZVOV3.webp" alt="أحمد نصر">
+    <div class="about-copy" id="aboutCopy">
+      <span class="about-label">FIRST INSTRUCTOR</span>
+      <span class="about-name">Ahmed Nasr</span>
+      <p>أحمد نصر، مهندس أمن سيبراني ومؤسس Codevia. بيقدم تعليم برمجة عملي ٨٠٪ مع دعم مستمر لكل طالب لحد ما يوصل لسوق العمل.</p>
+    </div>
+  </div>
+  <div class="card">
+    <label class="small muted" for="nameIn">اسمك إيه؟</label>
+    <input id="nameIn" type="text" placeholder="اكتب اسمك" autocomplete="off" maxlength="24" style="margin-top:8px">
+    <div class="sect">إنت ولد ولا بنت؟</div>
+    <div class="grid2">
+      <button class="choice" data-g="boy"><span class="em">🧑‍💻</span>ولد</button>
+      <button class="choice" data-g="girl"><span class="em">👩‍💻</span>بنت</button>
+    </div>
+    <p id="pickHelp" class="small" role="status" hidden>اختار ولد أو بنت عشان نبدأ.</p><p class="small muted" style="line-height:1.6;margin:12px 0 0">لما تسجل، المدرّس يقدر يشوف اسمك والمستويات اللي بدأت فيها وخلّصتها. الطلاب التانيين مش هيشوفوا اسمك من التسجيل ده.</p><p class="small" id="enrollStatus" role="status" hidden></p><button class="btn" id="startBtn" style="margin-top:12px">سجّل وابدأ</button>
+    <p class="small muted center" style="margin:10px 0 0">تقدر تغيّر الشكل والاسم في أي وقت من الإعدادات</p><div class="author-file" dir="ltr" lang="en"><span class="syn-key">const</span> <span class="syn-fn">author</span> = <span class="syn-num">"Ahmed Nasr"</span>;</div>
+  </div>
+</section>
+
+<!-- home -->
+<section id="s-home" class="screen">
+  <div class="top home-title">
+    <div class="mascot" id="hMascot">🧑‍💻</div>
+    <div class="grow">
+      <img id="hPhoto" class="avatar-sm" alt="" hidden>
+      <h2 id="hHello" style="font-size:19px">أهلاً</h2>
+      <div class="small muted" id="hLevel">المستوى 1</div>
+    </div>
+    <button class="iconbtn" id="installBtn" title="ثبّت اللعبة على الموبايل" aria-label="تثبيت اللعبة" hidden>⬇️</button>
+    <button class="iconbtn" id="boardBtn" title="نتايج الجهاز">🏆</button>
+    <button class="iconbtn" id="setBtn" title="الإعدادات">⚙️</button>
+  </div>
+  <div class="a2hs" id="a2hsHint" hidden><span id="a2hsText"></span><button class="iconbtn" id="a2hsClose" aria-label="إغلاق">✕</button></div>
+  <div class="card progress-panel" style="padding:14px 16px"><div class="chrome" aria-hidden="true"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fn">progress.log</span></div>
+    <div class="row" style="margin-bottom:8px">
+      <span class="badge" id="hXp">0 نقطة</span>
+      <span class="badge flame" id="hStreak">🔥 0 يوم</span>
+      <span class="grow"></span>
+      <span class="small muted" id="hPct">0%</span>
+    </div>
+    <div class="xpbar"><i id="hBar" style="width:0%"></i></div>
+  </div>
+
+  <div id="continueWrap"></div><p class="small muted" id="progressStatus" role="status" hidden></p>
+
+  <div class="section-code" dir="ltr"><span class="code-icon">⑂</span> <b>git log</b> <bdi dir="rtl">// مسار المنهج · الترم الأول</bdi></div>
+  <div id="unitsList"></div>
+
+  <div class="section-code" dir="ltr"><span class="code-icon">▸</span> <b>practice/</b> <bdi dir="rtl">// تدريب الأكواد</bdi></div>
+  <div id="tracksList"></div>
+
+  <div class="section-code" dir="ltr"><span class="code-icon">▸</span> <b>tests/</b> <bdi dir="rtl">// امتحانات وتحديات</bdi></div>
+  <div id="examList"></div><div class="section-code" dir="ltr"><span class="code-icon">▸</span> <b>subjects/</b> <bdi dir="rtl">// مراجعة مبدئية للمواد التانية</bdi></div><div id="subjectsList"></div>
+</section>
+
+<!-- unit -->
+<section id="s-unit" class="screen">
+  <div class="top">
+    <button class="iconbtn" data-back aria-label="رجوع">→</button>
+    <div class="grow"><h2 id="uTitle" style="font-size:19px"></h2><div class="small muted" id="uSub"></div></div>
+  </div>
+  <div id="lessonList"></div>
+  <button class="btn" id="unitLevelBtn" style="margin-top:8px">ابدأ مستوى الوحدة</button><button class="btn ghost" id="unitExamBtn" style="margin-top:8px">امتحان الوحدة (٢٠ سؤال)</button>
+</section>
+
+<!-- quiz -->
+<section id="s-quiz" class="screen">
+  <div class="top">
+    <button class="iconbtn" id="quitBtn" aria-label="خروج من الجولة">✕</button>
+    <div class="grow"><div class="small muted" id="qTitle"></div></div>
+    <span class="badge" id="qCount">1/5</span>
+  </div>
+  <div class="xpbar" style="margin-bottom:14px"><i id="qBar" style="width:0%"></i></div>
+  <div class="qmeta"><span id="qMascot" class="mascot" aria-hidden="true"></span><span class="pill" id="qStreak">🔥 0</span><span class="pill" id="qPts">+0</span></div>
+  <div class="card code-pane" dir="ltr">
+    <div class="editor-crumb"><span>src</span> / <span id="qFile">quiz.js</span><span class="grow"></span><span>UTF-8</span></div>
+    <div class="code-line"><span class="line-no" aria-hidden="true">01</span><code><span class="syn-key">function</span> <span class="syn-fn">solve</span>() {</code></div>
+    <div class="code-line prompt-line"><span class="line-no" aria-hidden="true">02</span><div class="full-comment"><span class="syn-comment" aria-hidden="true">//</span><div class="question-frame"><span class="question-label">السؤال</span><div class="qbox" dir="auto" id="qText"></div></div></div></div>
+    <div class="code-line"><span class="line-no" aria-hidden="true">03</span><code>  <span class="syn-key">return</span> <span class="syn-num" id="pickedCode">___</span>;</code></div>
+    <div id="qOpts" role="group" aria-label="اختيارات الإجابة"></div>
+    <div class="code-line"><span class="line-no" aria-hidden="true">08</span><code>}</code></div>
+  </div>
+  <div class="console" id="qConsole" dir="ltr" hidden><div class="console-label"><b>TERMINAL</b><span>nasr runtime</span></div><div class="why" id="qWhy" aria-live="polite"></div></div>
+  <button class="btn run" id="runBtn" disabled><code>▶ RUN</code><span>شغّل الإجابة</span></button>
+  <button class="btn run" id="nextBtn" hidden><code>↳ CONTINUE</code><span>السؤال التالي</span></button>
+</section>
+
+<!-- done -->
+<section id="s-done" class="screen">
+  <div class="wincard" id="winCard">
+    <div class="wc-bar"><span class="wc-dots"><i></i><i></i><i></i></span><code>win.js</code><span class="wc-tag" id="winTag">PASSED</span></div>
+    <div class="wc-body">
+      <div class="wc-ava"><img id="winPhoto" alt="" hidden><span id="winInitial" aria-hidden="true"></span></div>
+      <div class="wc-code">
+        <div class="wc-line"><span class="ln">01</span><code>const winner = <b id="winName"></b>;</code></div>
+        <div class="wc-line"><span class="ln">02</span><code>winner.stars = <b id="winStars">3</b>;</code></div>
+        <div class="wc-line"><span class="ln">03</span><code><span class="cm">// </span><span id="winSubject"></span> · <span id="winScore"></span></code></div>
+      </div>
+    </div>
+    <div class="wc-foot">
+      <div class="big" id="dEmoji">🎉</div>
+      <h1 id="dTitle" style="font-size:22px;margin:6px 0">خلصت المستوى!</h1>
+      <div class="stars" id="dStars" style="font-size:28px;margin:4px 0">⭐⭐⭐</div>
+      <p class="muted" id="dLine">جاوبت 5 من 5</p>
+    </div>
+  </div>
+  <div class="review" id="winReview" hidden>
+    <div class="rv-head"><code>review.md</code><span class="rv-n" id="rvHead"></span></div>
+    <div id="rvList"></div>
+  </div>
+  <div class="card center" style="margin-top:14px">
+    <div class="row" style="justify-content:center;gap:18px">
+      <div><div class="small muted">النقاط</div><div style="font-weight:800;font-size:20px" id="dXp">+0</div></div>
+      <div><div class="small muted">سلسلة الأيام</div><div style="font-weight:800;font-size:20px" id="dStreak">🔥 1</div></div>
+    </div>
+  </div>
+  <button class="btn" id="rewardBtn" style="margin-top:14px">🎮 خد مكافأتك</button>
+  <button class="btn ghost" id="againBtn" style="margin-top:10px">أعد المستوى</button>
+  <button class="btn ghost" id="homeBtn" style="margin-top:10px">رجوع للرئيسية</button>
+</section>
+
+<!-- reward game -->
+<section id="s-game" class="screen">
+  <div class="top">
+    <button class="iconbtn" id="gQuit" aria-label="خروج من المكافأة">✕</button>
+    <div class="grow"><h2 id="gTitle" style="font-size:18px">اصطياد الأخطاء</h2><div class="small muted" id="gHint"></div></div>
+    <span class="badge" id="gScore">0</span>
+  </div>
+  <div id="gameArea"></div>
+  <button class="btn" id="gDone" style="margin-top:14px;display:none">رجوع للدروس</button>
+</section>
+
+<!-- leaderboard -->
+<section id="s-board" class="screen">
+  <div class="top">
+    <button class="iconbtn" data-back aria-label="رجوع">→</button>
+    <div class="grow"><h2 style="font-size:19px">نتايج الجهاز</h2><div class="small muted">مسجلة على الجهاز ده</div></div>
+  </div>
+  <div id="boardList"></div><div class="sect">نتيجة كل مستوى على الجهاز</div><div id="boardLevels"></div>
+  <p class="small muted center" style="margin-top:14px">النتائج المعروضة من الجهاز ده بس. ترتيب الفصل مش متاح في النسخة دي.</p>
+</section>
+
+<!-- settings -->
+<section id="s-set" class="screen">
+  <div class="top">
+    <button class="iconbtn" data-back aria-label="رجوع">→</button>
+    <div class="grow"><h2 style="font-size:19px">الإعدادات</h2></div>
+  </div>
+  <div class="card">
+    <div class="sect" style="margin-top:0">اسمك</div>
+    <input id="setName" type="text" maxlength="24">
+    <div class="sect">شكل اللعبة</div>
+    <div class="grid2">
+      <button class="choice" data-g="boy"><span class="em">🧑‍💻</span>ولد</button>
+      <button class="choice" data-g="girl"><span class="em">👩‍💻</span>بنت</button>
+    </div>
+    <div class="sect">صورتك (اختياري)</div>
+    <input id="photoIn" type="file" accept="image/*" hidden>
+    <button class="btn ghost sm" id="photoBtn" type="button">حط صورتك</button>
+    <button class="btn ghost sm" id="photoClear" type="button" hidden style="margin-inline-start:8px">امسح الصورة</button>
+    <p class="small muted" style="margin:8px 0 0;line-height:1.6">صورتك تظهر للمدرّس بس، مش لأصحابك في الفصل. وبتفضل محفوظة على جهازك.</p>
+    <div class="sect">الصوت</div>
+    <button class="btn ghost sm" id="soundBtn">الصوت: مفتوح</button>
+    <p id="settingsStatus" class="small" role="status" hidden></p><button class="btn" id="saveSet" style="margin-top:16px">حفظ</button>
+    <button class="btn ghost" id="resetBtn" style="margin-top:10px;color:var(--bad)">مسح التقدم</button>
+  </div>
+</section>
+
+</div>
+<footer class="work-status" dir="ltr"><span><svg width="12" height="13" viewBox="0 0 12 13" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="3" cy="2" r="1"/><circle cx="3" cy="11" r="1"/><circle cx="9" cy="3" r="1"/><path d="M3 3v7m0-1q6 0 6-5"/></svg> main</span><span id="fileLevel">LV 01</span><span id="fileXP">0 XP</span><span class="status-author" lang="en">Ahmed Nasr</span><span class="work-mode">LOCAL</span></footer>
+<div id="optionGrip" class="option-grip" aria-hidden="true" hidden></div><canvas class="confetti" id="cf"></canvas>
+<script>
+const manifest={"name":"Nasr Center","short_name":"Nasr Center","lang":"ar","dir":"rtl","display":"standalone","background_color":"#0f1519","theme_color":"#0f1519","icons":[{"src":"data:image/png;base64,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","sizes":"192x192","type":"image/png"},{"src":"data:image/png;base64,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","sizes":"512x512","type":"image/png"}]};manifest.start_url=new URL('./',location.href).href;manifest.scope=manifest.start_url;const ml=document.createElement('link');ml.rel='manifest';ml.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));document.head.append(ml);
+const DATA = {"units":[{"n":1,"title":"ما هي المعلومات؟","lessons":[{"t":"المعلومات والوسائط","q":[["البيانات (Data) هي…","حقائق ممثلة بالأرقام أو الأحرف أو الرموز","معلومات اتشرحت واتنظمت","معنى وقيمة للمتلقي","برامج بتشغل الجهاز",0,"البيانات خام: أرقام وحروف ورموز من غير تفسير. لما بتاخد معنى تبقى معلومات."],["إيه الفرق بين المعلومات والمعرفة؟","المعرفة هي المعلومات اللي اتحللت واتنظمت بشكل منهجي للمساعدة في حل المشكلات","المعرفة بيانات خام لسه ماتفسرتش","المعلومات أصعب في النشر من المعرفة","مفيش فرق، نفس الحاجة",0,"المعرفة فوق المعلومات: تحليل وتنظيم للاستفادة في حل المشكلات."],["من خصائص المعلومات إنها بمجرد ما تتوجد ما ينفعش تتمسح بالكامل. الخاصية دي اسمها…","الاستمرارية (Persistence)","قابلية التكرار","الانتشار","التحقق المتبادل",0,"الاستمرارية: المعلومة مش بتتمحي بالكامل. التكرار: تتنسخ بسهولة. الانتشار: تتوزع بسرعة."],["قريت كتاب فيه نتايج تجربة عملها باحث تاني. المعلومات دي تعتبر…","ثانوية، لأنك أخدتها من طرف ثالث","أولية، لأنها من تجربة","بيانات خام","معرفة شخصية",0,"الأولية من تجربتك أو بحثك المباشر. الثانوية من طرف ثالث زي الكتب والصحف."],["التحقق المتبادل (Cross-checking) معناه…","مقارنة المعلومات من مصادر متعددة لتحديد دقتها وموثوقيتها","إنك تكتب المعلومة مرتين","إنك تحفظ المعلومة بالتكرار","إنك تنشر المعلومة على أكتر من موقع",0,"لأن المعلومات الثانوية ممكن تختلف عن الأصلية، بنقارن مصادر متعددة."],["وسائط الإعلام التعبيرية تشمل…","النص والصور والصوت والفيديو","الفلاشة والهارد ديسك","الكابل والشبكة","المعالج والذاكرة",0,"التعبيرية هي اللي بتنقل المحتوى: نص، صورة، صوت، فيديو."]]},{"t":"أخلاقيات المعلومات","q":[["أخلاقيات المعلومات هي…","المفاهيم والتوجهات الأساسية للقيام بأنشطة مناسبة في مجتمع المعلومات، بغض النظر عن وجود قوانين","قوانين الدولة بس","إجراءات تأمين الشبكة","طريقة تشفير البيانات",0,"الأخلاقيات مش مربوطة بوجود قانون: الصح والغلط حتى لو مفيش قانون بيعاقب."],["الجيوتاجينج (Geotagging) خطرها الأساسي إنها…","بتضمّن خطوط الطول والعرض في الصورة، فممكن تكشف موقعك أو مكان بيتك","بتخلي الصورة تقل جودتها","بتمنع مشاركة الصورة","بتشفر الصورة",0,"الموقع جوه بيانات الصورة ممكن يحدد مكان التصوير بدقة."],["المعلومات المضللة والشائعات هي…","معلومات كاذبة تُنشر عمدًا أو شائعات لا أساس لها","معلومات قديمة بس","معلومات سرية","معلومات مش موثقة المصدر",0,"الفرق إنها كاذبة ومقصودة أو شائعة من غير أساس."],["حالة انغماس مفرط في الإنترنت لدرجة تعطيل الحياة اليومية اسمها…","إدمان الإنترنت","الجريمة الإلكترونية","التنمر الإلكتروني","التصيد",0,"إدمان الإنترنت بيأثر على يومك ودراستك ونومك."],["استخدام الهاتف أثناء المشي يعتبر…","من مشاكل الهواتف الذكية ووسائل التواصل الاجتماعي","من وسائل الاتصال الجماهيري","نوع من المصادقة","من خصائص المعلومات",0,"الكتاب بيحطها مع مشاكل الهاتف الذكي زي الإدمان والجريمة الإلكترونية."],["إساءة استخدام أجهزة الكمبيوتر والشبكات في أنشطة إجرامية اسمها…","الجريمة الإلكترونية (Cybercrime)","الاختراق (Cracking)","الهندسة الاجتماعية","التشفير",0,"الجريمة الإلكترونية أوسع: أي إساءة استخدام للكمبيوتر والشبكة في نشاط إجرامي."]]}]},{"n":2,"title":"القوانين والحقوق في مجتمع المعلومات","lessons":[{"t":"البيانات الشخصية","q":[["البيانات الشخصية هي…","كل بيان يتعلق بشخص طبيعي محدد أو يمكن تحديده، مباشرة أو بالربط مع بيانات أخرى","أي رقم في أي جدول","بيانات الشركات بس","الملفات اللي على السيرفر",0,"المفتاح: شخص طبيعي محدد أو ممكن تحديده."],["الاسم والعنوان وتاريخ الميلاد والنوع تُسمى…","البيانات الأساسية","أرقام الهوية الشخصية","البيانات الحساسة","البيانات الثانوية",0,"الأساسية = التعريف المباشر. الأرقام زي الجواز والرقم القومي = أرقام هوية."],["رقم جواز السفر والرقم القومي ورخصة القيادة تُسمى…","أرقام الهوية الشخصية","البيانات الأساسية","بيانات حيوية","بيانات عامة",0,"أرقام هوية شخصية لأنها بتعرّف الشخص برقم مميز."],["أي مما يلي يُعد من البيانات الشخصية الحساسة؟","الآراء السياسية والحالة الصحية والسجل الجنائي","الاسم والعنوان","رقم الهاتف","البريد الإلكتروني",0,"الحساسة: العرق، الدين، الآراء السياسية، الانتماءات النقابية، الحالة الصحية والاقتصادية، السجل الجنائي."],["قانون حماية البيانات الشخصية ينص على إنه لا يجوز جمع أو معالجة أو مشاركة البيانات إلا…","بعد موافقة صريحة من صاحب البيانات","بعد موافقة الشركة","بعد إخطار صاحب البيانات بس","في أي وقت",0,"الأصل هو الموافقة الصريحة، وفيها استثناءات محددة."],["من الحالات اللي يجوز فيها توفير البيانات الشخصية بدون موافقة صاحبها…","لما يكون التزويد مستند لقوانين ولوائح، أو لازم لحماية الأمن القومي أو المصلحة العامة","لما الشركة تحتاج تبيع البيانات","لما صاحب البيانات ما يردش","في أي حالة تجارية",0,"الاستثناءات: قانون، أمن قومي، مصلحة عامة."]]},{"t":"حقوق الملكية الفكرية","q":[["حقوق الملكية الفكرية تشمل…","حقوق المؤلف والحقوق المجاورة، وحقوق الملكية الصناعية","حقوق الملكية الصناعية بس","البراءات بس","العلامات التجارية بس",0,"الفكرية أوسع: مؤلف + حقوق مجاورة + ملكية صناعية (براءات، علامات، رسوم ونماذج، مؤشرات جغرافية)."],["مبدأ الشكلية في حقوق الملكية الصناعية معناه إن الحق…","لازم يتسجل لدى الجهة المختصة (زي مكتب براءات الاختراع المصري) عشان يتمتع بالحماية القانونية","بيتحمي من غير أي إجراء","بيتحمي لو استخدمته في السوق بس","بيتحمي لمدة سنة وبس",0,"الشكلية = التسجيل شرط للحماية."],["مدة حماية براءة الاختراع…","20 سنة من تاريخ التقديم","7 سنوات","10 سنوات","50 سنة من الوفاة",0,"20 سنة للبراءة، 7 لنموذج المنفعة، 10 للرسوم والنماذج الصناعية والعلامة التجارية."],["حقوق نموذج المنفعة مدتها…","7 سنوات، وبتحمي حلول تقنية بسيطة أو تحسينات عملية أقل من الاختراع","20 سنة","10 سنوات","5 سنوات",0,"نموذج المنفعة أقصر من البراءة لأنه ابتكار أقل."],["مدة حماية حقوق العلامة التجارية…","10 سنوات من تاريخ التسجيل وتتحدث","20 سنة من التقديم","7 سنوات","50 سنة",0,"العلامة التجارية 10 سنوات من التسجيل وبتتحدث."],["الرسوم والنماذج الصناعية بتحمي…","المظهر الخارجي للمنتج: الشكل أو الخطوط أو الأنماط أو الألوان، ومدتها 10 سنوات تتجدد مرة كل 5 سنوات","طريقة تصنيع المنتج","اسم المنتج","كود البرنامج",0,"بتحمي الشكل الخارجي مش الوظيفة."]]},{"t":"استخدام المعلومات والكشف عنها","q":[["الغرض من حقوق المؤلف…","المساهمة في التطور الثقافي بضمان الاستخدام العادل للأعمال المحمية وحماية الحقوق","منع أي استخدام للأعمال","زيادة أسعار الكتب","حماية البرامج بس",0,"توازن بين الاستخدام العادل fair use وحماية حقوق المؤلف."],["أي مما يلي يُعد استثناءً يسمح بالاستخدام بدون إذن صاحب الحق؟","الاستنساخ للاستخدام الشخصي والاستنساخ داخل المؤسسات التعليمية والعروض غير الربحية","نسخ الكتاب وبيعه","رفع الكتاب على موقع بأرباح","تغيير العمل ونشره باسمك",0,"الاستثناءات محدودة وبشرط عدم الإخلال بالاستغلال العادل."],["من قواعد الاقتباس…","إن عملك هو الأساس والعمل المقتبس تابع له، مع تحديد المصدر وعدم تغيير المادة","إن العمل المقتبس يبقى الأكبر في بحثك","إنك تخفي المصدر","إنك تغير كلام المؤلف",0,"شروط الاقتباس: الضرورة، عدم الإضرار، علامات الاقتباس، ذكر المصدر، عدم التغيير."],["الحقوق الاقتصادية للمؤلف بتنتهي بعد…","50 سنة من وفاة المبدع","20 سنة من النشر","10 سنوات","100 سنة",0,"50 سنة من وفاة المؤلف."],["ترخيص المشاع الإبداعي BY-NC معناه…","الإشارة لفضل المبدع، ومنع الاستخدام التجاري","منع تغيير العمل","السماح بالاستخدام التجاري","منع الإشارة للمؤلف",0,"BY = الإشارة للمبدع، NC = غير تجاري، ND = لا مشتقات."],["شرط ND في تراخيص المشاع الإبداعي معناه…","إنك ما تغيرش العمل المحمي الأصلي","إنك تستخدمه تجاريًا","إنك تذكر المؤلف","إنك تنشره مجانًا",0,"ND = No Derivatives، ممنوع الاشتقاق والتعديل."]]}]},{"n":3,"title":"أمن المعلومات","lessons":[{"t":"تهديدات وإجراءات مواجهة أمن المعلومات","q":[["العناصر الأساسية الثلاثة لأمن المعلومات هي…","السرية والسلامة والتوافرية","السرعة والحجم والدقة","التشفير والتوقيع والمفتاح","الإدخال والمعالجة والإخراج",0,"Confidentiality, Integrity, Availability."],["التوافرية (Availability) معناها…","إن المعلومات يمكن الوصول لها في أي وقت عند الحاجة","إن المعلومات مش متغيرة","إن المعلومات مقفولة بكلمة سر","إن المعلومات متنسخشة",0,"السرية = بس المصرح لهم، السلامة = مفيش تدمير أو عبث، التوافرية = متاحة وقت الحاجة."],["البرنامج اللي بيتنكر في شكل برنامج شرعي ويسرق منه الدخول للنظام اسمه…","حصان طروادة (Trojan horse)","الدودة","الفيروس","برنامج الإعلانات",0,"حصان طروادة بيتخبى جوه برنامج شكله شرعي."],["الدودة (Worm)…","بتنسخ نفسها وتنتشر عبر الإنترنت فتوسع نطاق الإصابة","بتستنى المستخدم يفتحها","بتسجل ضغطات المفاتيح","بتعرض إعلانات",0,"الدودة مش محتاجة ملف مضيف، بتنسخ نفسها وتنتشر."],["مسجل لوحة المفاتيح (Keylogger)…","برنامج بيراقب ويسجل ضغطات المفاتيح","برنامج بيعرض إعلانات","برنامج بيمسح الملفات","برنامج بيشفّر الملفات",0,"من أنواع برامج التجسس: بيسجل كل ما تكتبه."],["الشخص اللي بيرتكب فعل الاختراق (Cracking) اسمه…","مخترق (cracker)","مطور","مصمم","مستخدم مصرح له",0,"الاختراق = وصول غير قانوني للتلاعب بالبيانات أو محوها أو سرقتها."]]},{"t":"التهديدات والتدابير المضادة 2 — كلمات المرور والمصادقة","q":[["كلمة المرور لمرة واحدة (OTP)…","بتتغير على فترات منتظمة وما ينفعش تستخدم غير مرة واحدة","ثابتة طول العمر","نفس كلمة مرور الإيميل","من غير أرقام",0,"One-Time Password: صالحة مرة واحدة."],["المصادقة ببصمة الإصبع أو قزحية العين أو نمط الوريد نوعها…","المصادقة البيومترية","المصادقة القائمة على المعرفة","المصادقة القائمة على الحيازة","المصادقة الثنائية",0,"البيومترية = خصائص فيزيائية أو سلوكية للفرد."],["البطاقة الذكية أو كلمة المرور لمرة واحدة أو رسالة SMS نوع المصادقة…","القائمة على الحيازة (حاجة الفرد بيمتلكها)","القائمة على المعرفة","البيومترية","التشفير المتماثل",0,"Possession: عنصر بيمتلكه الشخص."],["رقم PIN مع رمز بييجي على SMS يعتبر…","مصادقة ثنائية بعاملين مختلفين","مصادقة قائمة على المعرفة بس","مصادقة بيومترية","تشفير بالمفتاح العام",0,"عاملين مختلفين: حاجة تعرفها + حاجة تستقبلها."],["من إرشادات إنشاء كلمة مرور قوية…","سلسلة طويلة وفيها حروف كبيرة وصغيرة وأرقام ورموز، ومن غير معلومات شخصية","تاريخ ميلادك","اسمك مع رقم 1","نفس كلمة المرور في كل الخدمات",0,"الطول + التنوع + عدم إعادة الاستخدام + مفيش بيانات شخصية."]]},{"t":"التهديدات والتدابير المضادة 3 — الاحتيال والتصيد","q":[["الفاتورة الاحتيالية (Fraudulent billing)…","فاتورة لخدمة وهمية ما استخدمتهاش أبدًا بهدف الحصول على فلوس","فاتورة حقيقية بمبلغ غلط","إعلان مدفوع","خصم على الفاتورة",0,"الخدمة نفسها وهمية."],["الاحتيال بنقرة واحدة (One-click fraud)…","النقر على رابط بيفتح رسالة بتقول إن فيه عقد اتبرم، وبعدها طلب دفع","نقرة بتفتح الإعدادات","نقرة بتعمل ريستارت","نقرة بتحفظ الملف",0,"خدعة النقرة الواحدة بتبدأ بمطالبة مالية."],["التصيد (Phishing)…","استخدام مواقع مزيفة متنكرة في شكل مؤسسات مالية أو هيئات عامة لسرقة المعلومات الشخصية","سرقة الجهاز نفسه","تشفير الملفات وطلب فدية","تسجيل ضغطات المفاتيح",0,"مواقع وقنوات مزيفة بتقلد جهة موثوقة."],["التلصص على شاشة أو لوحة مفاتيح شخص لسرقة كلمة المرور اسمه…","التجسس المباشر (Shoulder surfing)","البحث في المهملات","التزوير","الاختراق",0,"Shoulder surfing: حد واقف وراك بيبص."],["البحث في المهملات للحصول على معلومات سرية تم التخلص منها اسمه…","Dumper diving","Skimming","Phishing","Spyware",0,"أوراق مرمية فيها بيانات = مصدر للهندسة الاجتماعية."],["التزوير (Skimming) معناه…","استخراج بيانات البطاقة بشكل غير قانوني واستخدامها في عمل بطاقة مزورة","نسخ البرامج","تسجيل المكالمات","تشفير البطاقة",0,"بيحصل بأجهزة على ماكينات الصرف أو الدفع."]]},{"t":"تقنيات المعلومات للسلامة — التشفير","q":[["التشفير (Encryption) بيُستخدم عشان…","منع اعتراض المعلومات من أي شخص غير المستلم المقصود","ضغط الملفات","زيادة سرعة النت","حذف الملفات",0,"الهدف: الخصوصية أثناء الإرسال."],["النص المشفر اسمه…","Ciphertext","Plaintext","Hash value","Key",0,"ciphertext = المشفر، plaintext = الأصلي."],["المفتاح (Key) في التشفير هو…","الإجراء أو البيانات المحددة المستخدمة للتشفير وفك التشفير","اسم المستخدم","كلمة سر الموقع","عنوان الـ IP",0,"المفتاح هو اللي بيفتح ويقفل التشفير."],["التشفير بالمفتاح المتناظر معناه…","نفس المفتاح المشترك للتشفير وفك التشفير","مفتاحين: عام وخاص","مفيش مفتاح","مفتاح جديد لكل رسالة",0,"Symmetric: مفتاح واحد مشترك بين الطرفين."],["في التشفير بالمفتاح العام…","بنشفّر بالمفتاح العام للمستلم وبنفك التشفير بالمفتاح الخاص بتاعه","بنشفّر بالمفتاح الخاص ونفك بالعام","المفتاحين نفس الحاجة","المفتاح العام سري",0,"العام بيتوزع علنًا، والخاص مع المستلم بس."]]},{"t":"تكنولوجيا المعلومات للسلامة 2 — التوقيع الرقمي","q":[["دالة التجزئة (Hash function)…","بتحسب قيمة فريدة من بيانات الإدخال، وما ينفعش نسترجع البيانات الأصلية منها","بتشفّر الملف وممكن نفك تشفيره","بتضغط الصور","بتنقل الملفات",0,"قيمة التجزئة بصمة للبيانات، مش تشفير قابل للفك."],["التوقيع الرقمي بيستخدم…","التشفير بالمفتاح العام وقيم التجزئة لإثبات إن البيانات من المرسل وما اتعبتش فيها","كلمة مرور طويلة","بصمة الإصبع","برنامج مضاد للفيروسات",0,"تجزئة + تشفير بالمفتاح الخاص للمرسل."],["المرسل بيعمل إيه بقيمة التجزئة؟","بيشفّرها بالمفتاح الخاص بتاعه، والتشفير ده هو التوقيع الرقمي","بيشفّرها بالمفتاح العام","بيبعت التجزئة من غير تشفير","بيمسحها",0,"التوقيع = قيمة التجزئة مشفرة بالمفتاح الخاص للمرسل."],["المستلم بيتحقق من التوقيع إزاي؟","بيفك تشفير التوقيع بالمفتاح العام للمرسل، ويحسب تجزئة جديدة من النص ويقارن","بيسأل المرسل في التليفون","بيفتح الملف بكلمة سر","بيشغّل مضاد فيروسات",0,"مقارنة قيمتي التجزئة."],["لو قيمتي التجزئة اتطابقوا، ده يثبت إن…","الرسالة من المرسل فعلًا وما اتعبتش فيها","الرسالة سرية","الرسالة متشفرة بالمفتاح المتماثل","الرسالة اتضغطت",0,"التوقيع يثبت المصدر والسلامة، مش السرية."]]}]},{"n":4,"title":"تكنولوجيا المعلومات والمجتمع","lessons":[{"t":"تطور تكنولوجيا المعلومات","q":[["المجتمع الزراعي بدأ حوالي…","13,000 سنة قبل الميلاد","منتصف القرن الثامن عشر","النصف الثاني من القرن العشرين","سنة 1840",0,"الزراعة والاستقرار: حوالي 13 ألف سنة قبل الميلاد."],["المجتمع الصناعي ارتبط بـ…","المحرك البخاري والكهرباء والإنتاج الضخم بالآلات، من منتصف القرن الثامن عشر","الإنترنت والحاسوب","نيران الإشارة والطبول","الذكاء الاصطناعي",0,"بعد الثورة الصناعية."],["مجتمع المعلومات بدأ…","من النصف الثاني من القرن العشرين، مع تعزيز الأتمتة بتقدم أجهزة الكمبيوتر","من 13 ألف سنة قبل الميلاد","من منتصف القرن الثامن عشر","من سنة 2030",0,"الحاسوب والإنترنت."],["مجتمع الصيادين-الجامعين كان بيعيش من…","الصيد والجمع، بأدوات زي الفؤوس الحجرية والأقواس والسهام","الزراعة والحصاد","المصانع والآلات","البرمجة والتطبيقات",0,"أقدم شكل مجتمعي."],["مجتمع الجيل الخامس هو مجتمع…","بيتم فيه دمج الفضاء الافتراضي (الإلكتروني) والفضاء الحقيقي (المادي) لحل القضايا الاجتماعية وتحقيق التنمية","بيرجع للزراعة","بيستخدم المحرك البخاري","مفيهوش إنترنت",0,"الدمج بين العالمين هو الفكرة الأساسية."],["البيانات الضخمة (Big Data) هي…","مجموعات ضخمة من البيانات بأشكال وخصائص وأنواع متنوعة","ملف إكسل كبير","قاعدة بيانات صغيرة","صور بس",0,"الضخامة والتنوع هما المفتاح."]]}]},{"n":5,"title":"الاتصالات","lessons":[{"t":"تطوير وسائل الاتصال","q":[["قبل الاتصالات السلكية، كان الناس بينقلوا المعلومات بـ…","إشعال نيران الإشارة أو ضرب الطبول، وبعدها الرسائل على ورق بالرسل والحمام الزاجل","التلغراف","الهاتف المحمول","البريد الإلكتروني",0,"نيران وطبول، وبعدين كتابة ورسل."],["نظام البريد الحديث اتعمل سنة…","1840","1837","1876","1969",0,"البريد الحديث 1840، التلغراف 1837، الهاتف 1876."],["تلغراف مورس اخترعه…","مورس سنة 1837","بيل سنة 1876","ماركوني سنة 1895","غوتنبرغ",0,"Morse telegraph 1837."],["الهاتف اخترعه…","بيل سنة 1876","مورس سنة 1837","ماركوني سنة 1895","غوتنبرغ",0,"Bell 1876."],["التلغراف اللاسلكي اخترعه…","ماركوني سنة 1895","مورس","بيل","غوتنبرغ",0,"Marconi 1895."],["أول بث تجريبي للراديو كان سنة…","1906","1928","1946","1969",0,"راديو 1906، تليفزيون 1928."],["شبكة ARPANET بدأت سنة 1969 بدعم من…","وزارة الدفاع الأمريكية، وكانت بتستخدم أساسًا في مؤسسات البحث","شركة آبل","جامعة القاهرة","شركة مايكروسوفت",0,"بداية الإنترنت."],["مطبعة الحروف المتحركة اخترعها غوتنبرغ في…","منتصف القرن الخامس عشر","سنة 1840","سنة 1906","سنة 1969",0,"Gutenberg، منتصف القرن 15."]]},{"t":"الاتصال وأشكاله","q":[["المكالمات الجماعية ومؤتمرات الفيديو ووسائل التواصل الاجتماعي نوعها…","متعدد إلى متعدد (مؤتمر)","واحد إلى واحد","واحد إلى كثير","متعدد إلى واحد",0,"كل الأطراف بتبعت وتستقبل."],["الاستبيانات والاستفسارات نوعها…","متعدد إلى واحد (وسائل اتصال عكسية)","واحد إلى كثير","متعدد إلى متعدد","واحد إلى واحد",0,"كتير بيبعتوا لمستلم واحد."],["الصحف والراديو والتلفزيون وصفحات الويب نوعها…","واحد إلى كثير (وسائل اتصال جماهيرية)","متعدد إلى واحد","متعدد إلى متعدد","واحد إلى واحد",0,"مرسل واحد لجمهور كبير."],["البريد الإلكتروني بالنسبة لتزامن الاتصال…","غير متزامن، لأن كل طرف بيبعت ويستقبل في الوقت المناسب له","متزامن","مباشر","جماهيري",0,"غير المتزامن مش بيحتاج الطرفين موجودين في نفس اللحظة."],["الدردشة ومكالمات الفيديو والبث المباشر…","متزامن، الطرفين بيشاركوا في نفس الوقت تقريبًا","غير متزامن","متعدد إلى واحد","اتصال غير مباشر",0,"التزامن = نفس الوقت."],["الاتصال المباشر…","المرسل والمستلم وجه لوجه، فتقدر تراقب ردود الفعل، لكن فيه قيود على الوقت والمكان","من غير أي قيود","بيحتاج إنترنت","دائمًا غير متزامن",0,"المقابل: غير المباشر بيشيل قيود الوقت والمكان لكن ما تشوفش ردود الفعل."]]},{"t":"الإنترنت والاتصالات","q":[["في البريد الإلكتروني، الحقل اللي بيخلي المستلمين ما يشوفوش عناوين بعض هو…","BCC (نسخة مخفية)","CC","To","Subject",0,"BCC = نسخة مخفية، عشان خصوصية المستلمين."],["حقل CC بيُستخدم عشان…","مشاركة محتوى البريد مع مستلمين إضافيين ظاهرين للجميع","إخفاء العناوين","حذف الرسالة","إضافة مرفقات",0,"CC = نسخة، الكل شايفها."],["نظام لوحة الإعلانات (BBS)…","أداة بتسمح للمستخدم ينشر رسائل ويكتب ردود على رسائل تانية","خدمة بريد سريع","مكالمة فيديو","منصة فيديو",0,"نشر وردود في لوحة مشتركة."],["كلمة Blog متكونة من دمج…","web + log","book + log","web + blog","bit + log",0,"مدونة = تجميع ونشر كتاباتك على الإنترنت."],["منصة مشاركة الفيديو…","خدمة بتسمح لجمهور واسع غير محدد بمشاركة ومشاهدة فيديوهات من مستخدمين تانيين","أداة للبريد الإلكتروني","نظام إعلانات","برنامج محادثة نصية",0,"زي يوتيوب."],["مكالمة الفيديو (Video call)…","أداة بتسمح بالمحادثة في الوقت الفعلي وإنت شايف فيديو الطرف التاني","رسائل نصية بس","بريد إلكتروني","نظام لوحة إعلانات",0,"وقت حقيقي + فيديو."]]}]},{"n":6,"title":"تصميم المعلومات","lessons":[{"t":"التناظري والرقمي","q":[["البيانات التناظرية (Analog)…","كميات بتتغير تدريجيًا وبشكل مستمر ويمكن قياسها بدقة، زي درجة الحرارة والوقت","كميات بتتغير في خطوات منفصلة","أرقام 0 و1 بس","ملفات على الكمبيوتر",0,"المستمر = تناظري، المنفصل = رقمي."],["تحويل البيانات التناظرية لبيانات رقمية اسمه…","التحويل من تناظري إلى رقمي (A/D) أو الرقمنة","التحويل من رقمي إلى تناظري (D/A)","الضغط","الترميز",0,"A/D = digitization."],["من مزايا البيانات الرقمية إنها…","يمكن تجميعها واستنساخها دون إهدار، وسهل تعديلها ونقلها ودمج وسائط مختلفة","أصعب في النقل","بتفقد جودتها مع كل نسخة","مش بتنفع تتعدل",0,"النسخ والنقل والتعديل من غير فقد."],["في أجهزة الكمبيوتر كل أنواع البيانات (أرقام، حروف، صوت، صور) بتتمثل في…","النظام الثنائي (0 و1)","النظام العشري","النظام السادس عشر","نظام تناظري",0,"الثنائي هو لغة الجهاز."],["مقياس حرارة بيستخدم طول عمود الزئبق لتمثيل كمية مستمرة…","بيانات تناظرية","بيانات رقمية","بيانات ثنائية","كود ASCII",0,"الاستمرارية علامة التناظري."]]},{"t":"النظام الثنائي وكمية البيانات","q":[["البت (bit)…","أصغر وحدة للمعلومات، ولها حالتان فقط: 0 و1","8 بايت","1024 بايت","وحدة قياس الدقة",0,"bit = أصغر وحدة، حالتان."],["عدد الاحتمالات اللي بيمثلها 3 بت…","8","3","6","16",0,"2 أس عدد البتات: 2^3 = 8."],["1 بايت (Byte) بيساوي…","8 بت، وبيمثل 256 احتمال","10 بت","1024 بت","2 بت",0,"1B = 8 bit، و2^8 = 256."],["1 كيلوبايت (KB) بيساوي…","1024 بايت","1000 بايت","1024 ميجابايت","8 بايت",0,"كل وحدة بتتغير كل 1024 مرة: 1024B = 1KB، 1024KB = 1MB."],["الرقم الثنائي (10111)2 بيساوي في النظام العشري…","23","11","19","27",0,"1×16 + 0×8 + 1×4 + 1×2 + 1×1 = 23."],["النظام العشري بيستخدم…","عشرة أرقام من 0 لـ 9","رقمين 0 و1","0 لـ 9 والحروف A-F","8 أرقام بس",0,"العشري 10 أرقام، الثنائي 2، السادس عشر 16."]]},{"t":"النظام السادس عشر (Hexadecimal)","q":[["النظام السادس عشر بيستخدم…","الأرقام من 0 لـ 9 والحروف من A لـ F","0 و1 بس","0 لـ 9 بس","0 لـ 7",0,"16 رمزًا: 0-9 وA-F."],["الرقم الثنائي 1010 في النظام السادس عشر بيساوي…","A","5","F","10",0,"1010 = 10 عشري = A."],["الحرف F في النظام السادس عشر بيساوي في العشري…","15","16","10","11",0,"A=10, B=11, C=12, D=13, E=14, F=15."],["لتحويل رقم ثنائي إلى سادس عشر بنعمل إيه؟","بنقسمه مجموعات من 4 أرقام بدءًا من أقل بت قيمة، وبنحول كل مجموعة","بنقسمه مجموعتين من 8","بنضيف صفر في الآخر","بنضرب في 16",0,"كل 4 بت = رقم سادس عشر واحد."],["الرقم الثنائي 10011010 في السادس عشر بيساوي…","9A","A9","98","8A",0,"1001 = 9، و1010 = A، فالنتيجة 9A."]]},{"t":"التمثيل الرقمي للأحرف","q":[["رمز الحرف (Character code) هو…","قيمة رقمية فريدة بيتم تعيينها لكل حرف أو رمز","عدد الحروف في الكلمة","حجم الملف","نوع الخط",0,"كل حرف له كود رقمي ثابت."],["كود ASCII بيدعم…","الحروف الإنجليزية والأرقام والرموز وأحرف التحكم، ومش بيدعم اللغات التانية","كل لغات العالم","العربية بس","الصور",0,"ASCII إنجليزي بالأساس، وعشان كده محتاج أنظمة تانية للغات الأخرى."],["نظام رموز الأحرف (Character code system) بيلخص…","التحويلات بين الأحرف ورموزها","حجم الملفات","سرعة النت","درجة وضوح الشاشة",0,"جدول بيوصل كل حرف بكوده."],["الحرف الكبير A في ASCII بيقع في…","المدى اللي بيبدأ من 0100 0001","المدى اللي بيبدأ من 0110 0001","نفس كود الحرف الصغير a","مدى أحرف التحكم",0,"A = 0100 0001 (65)، وa = 0110 0001 (97)."]]},{"t":"العمليات الحسابية العددية 1 — الجمع والطرح","q":[["1 + 1 في النظام الثنائي بيساوي…","10 مع ترحيل حمل 1","2","11","0",0,"1+1=2 اللي هي 10 ثنائي، والحمل بيتنقل للخانة الأعلى."],["ناتج 0101 + 1001 في النظام الثنائي…","1110","1010","1101","1111",0,"5 + 9 = 14 = 1110."],["في الجمع الثنائي بنرحّل القيمة بمقدار منزلة واحدة لما المجموع يوصل لـ…","2","10","8","1",0,"الترحيل عند 2 في الثنائي (زي 10 في العشري)."],["في الطرح الثنائي، لما المطروح منه مايكفيش، بنعمل إيه؟","بنستعير قيمة 2 من الخانة الأعلى","بنضيف 1","بنحول للعشري","بنقلب البتات",0,"الاستعارة = 2 في الثنائي."],["ناتج 1010 - 0110 في النظام الثنائي…","0100","0011","0110","1000",0,"10 - 6 = 4 = 0100."]]},{"t":"العمليات الحسابية العددية 2 — المتممات","q":[["المكمل (Complement) هو…","أصغر رقم ينتج عند إضافته لعدد طبيعي معين ترحيلًا للخانة الأعلى","نفس الرقم بالعكس","الرقم مضروب في 2","الرقم مقسوم على 2",0,"وبنستخدم المتممات لتمثيل الأرقام السالبة."],["المكمل للتسعة للعدد 635…","364","365","536","635",0,"9-6=3، 9-3=6، 9-5=4 → 364."],["المكمل للعشرة للعدد 635…","365","364","635","465",0,"المكمل للتسعة + 1."],["المكمل الثنائي للعدد 0101…","1011","1010","0101","1100",0,"نقلب البتات → 1010، ونجمع 1 → 1011."],["المكمل للأحاد (One's Complement) معناه…","نقلب كل بت: 0 يبقى 1 و1 يبقى 0","نضيف 1 بس","نطرح 1","نضرب في 2",0,"الأحاد = قلب البتات، والإثنين = قلب + 1."]]},{"t":"رقمنة الصوت","q":[["الصوت في الأصل بيتنقل في شكل…","موجة تناظرية (Analog waveform) عن طريق اهتزاز جزيئات الهواء","موجة رقمية","أرقام ثنائية","صورة نقطية",0,"عشان كده بنرقمنه قبل التخزين على الأقراص."],["التردد (Frequency) هو…","عدد الموجات اللي بتمر في ثانية واحدة، ووحدته هرتز Hz","الوقت اللي بتاخده موجة واحدة","ارتفاع الموجة","حجم الملف",0,"التردد = Hz، والفترة = ثانية."],["الفترة (Period) هي…","الوقت اللي بتاخده موجة واحدة للانتشار، ووحدتها الثانية","عدد الموجات في الثانية","قوة الصوت","عمق البت",0,"عكس التردد."],["ترتيب خطوات رقمنة الصوت بطريقة PCM…","أخذ العينات ثم التحويل الكمي ثم الترميز","الترميز ثم أخذ العينات ثم التكميم","الضغط ثم فك الضغط","التكميم ثم الضغط",0,"Sampling → Quantization → Encoding."],["عمق البت الكمي (Quantization bit depth) بيحدد…","عدد المستويات اللي بينقسم ليها النطاق أثناء التحويل الكمي","سرعة الصوت","تردد أخذ العينات","نوع الملف",0,"عمق أكبر = مستويات أكتر = جودة أعلى وحجم أكبر."]]},{"t":"رقمنة الصور","q":[["البكسل (Pixel) هو…","أصغر وحدة بتشكل الصورة","أكبر وحدة في الصورة","وحدة قياس الصوت","نوع من الملفات",0,"الصورة الرقمية = ترتيب بكسلات."],["وحدة قياس الدقة (Resolution) في الصور…","عدد النقاط في البوصة dpi","الهرتز","البايت","الفريم",0,"دقة أعلى = صورة أوضح وحجم أكبر."],["التدرج (Gradation) بيتم تحديده حسب…","عدد البتات المخصصة لكل بكسل","نوع الكاميرا","حجم الشاشة","سرعة المعالج",0,"8 بت = 256 مستوى من 0 لـ 255."],["حجم بيانات الصورة = …","(عدد البكسلات الرأسي × الأفقي) × عدد بتات معلومات اللون","الطول × العرض","عدد الإطارات × الزمن","الدقة × التردد",0,"الدقة والتدرج أعلى = جودة أعلى وحجم أكبر."],["عند تكبير الصورة النقطية بتظهر متكسرة أو متعرجة، وده اسمه…","التعرجات (Jaggies)","الضغط","التكميم","الترميز",0,"التنسيق النقطي بيعتمد على شبكة نقاط، عكس المتجه."]]},{"t":"التمثيل الرقمي وضغط الفيديو","q":[["الفيديو بيعمل إيه عشان يخلق وهم الحركة؟","بيعرض سلسلة صور ثابتة على التوالي بسرعة، وبيستخدم ظاهرة الصورة الباقية","بيشفر الصوت","بيضغط الصور","بيحول للنظام العشري",0,"الصورة الباقية خاصية في الرؤية البشرية."],["معدل الإطارات (Frame rate) هو…","عدد الإطارات المعروضة في الثانية، ووحدته fps","حجم الصورة","زمن الفيديو","نسبة الضغط",0,"fps أعلى = فيديو أنعم وحجم أكبر."],["حجم بيانات الفيديو = …","حجم بيانات الصورة × معدل الإطارات × الوقت بالثواني","حجم الصورة + الوقت","عدد الإطارات × الدقة","التردد × الفترة",0,"الزمن بيدخل في الحساب بالثواني."],["الضغط غير الفاقد (Lossless) بيُستخدم مع…","بيانات النص أو البرامج، لأنه بيرجع البيانات الأصلية كاملة","الصوت والفيديو","الصور بس","ملفات النظام بس",0,"غير الفاقد = استعادة كاملة؛ الفاقد = للصوت والصور والفيديو."],["ترميز طول التشغيل (Run-length encoding)…","بيستبدل تسلسلات الرموز المتتالية المتطابقة بقيمة واحدة","بيشفر الصوت","بيحول للنظام السادس عشر","بيضغط بفقدان",0,"من أنواع الضغط بدون فقدان."]]},{"t":"تصميم البيانات","q":[["تصميم البيانات (Information design) هو…","عملية تنظيم والتعبير الإبداعي عن البيانات وفقًا لغرضها عشان الرسالة توصل صح للجمهور المستهدف","ضغط البيانات","تشفير البيانات","تخزين البيانات",0,"الهدف: توصيل الرسالة المقصودة صح."],["الرسم التصويري (Pictogram) هو…","رمز تصويري مصمم لنقل البيانات من غير كلمات، زي علامات المحطات والمطارات","أيقونة برنامج","جدول بيانات","رسم بياني",0,"من غير كلمات."],["التجريد (Abstraction) في تصميم البيانات…","نقل البيانات المقصودة ببساطة من داخل كمية كبيرة من البيانات","إضافة تفاصيل أكتر","تلوين البيانات","حذف البيانات كلها",0,"تبسيط مع الحفاظ على المعنى."],["واجهة سطر الأوامر (CUI)…","واجهة بيتم تشغيل الجهاز فيها بإدخال أوامر عن طريق لوحة المفاتيح","واجهة بالأزرار والرموز","واجهة صوتية بس","واجهة لمس بس",0,"GUI هي اللي بالأزرار والرموز."],["الإمكانية (Affordance) هي…","الإجراءات أو العمليات اللي يمكن تنفيذها على كائن","شكل الأيقونة","سرعة الاستجابة","عدد الألوان",0,"اللي الكائن بيسمحلك تعمله."]]}]},{"n":7,"title":"الكمبيوترات","lessons":[{"t":"بنية الكمبيوتر","q":[["المكونات الرئيسية الخمسة للكمبيوتر…","وحدة التحكم، وحدة الحساب والمنطق، وحدة التخزين، وحدة الإدخال، وحدة الإخراج","المعالج، الشاشة، الكيبورد، الماوس، الطابعة","الهارد، الرام، الكارت، الباور، الماذربورد","النظام، البرامج، الملفات، الذاكرة، الشبكة",0,"خمسة مكونات وظيفية."],["وحدة التحكم ووحدة الحساب والمنطق بيتسموا مع بعض…","المعالج (Processor) أو وحدة المعالجة المركزية (CPU)","الذاكرة الرئيسية","وحدة الإدخال","وحدة التخزين الثانوية",0,"CU + ALU = CPU."],["وحدة التحكم (CU) وظيفتها…","تنفذ التعليمات وتُصدر الأوامر لكل وظيفة","تؤدي الحسابات","تخزن البيانات طويل المدى","تدخل البيانات من الخارج",0,"الحسابات وظيفة ALU."],["الذاكرة الرئيسية RAM…","بتخزن البرامج والبيانات مؤقتًا","بتخزن البيانات على المدى الطويل","بتدخل البيانات","بتخرج المعلومات",0,"التخزين طويل المدى للهارد وSSD وUSB."],["الأجهزة الطرفية (Peripheral devices) هي…","أجهزة بتُستخدم عن طريق توصيلها بجهاز كمبيوتر، زي الكيبورد والماوس والشاشة والطابعة","وحدات جوه صندوق الكمبيوتر بس","برامج النظام","ملفات مؤقتة",0,"طرفية = متوصلة بالجهاز."],["الماسح الضوئي (Scanner) بيعتبر…","جهاز إدخال","جهاز إخراج","وحدة تخزين","وحدة حساب ومنطق",0,"بيدخل بيانات من الخارج للجهاز."]]},{"t":"برامج الكمبيوتر","q":[["الأجهزة (Hardware) هي…","الأجهزة زي وحدة الكمبيوتر الرئيسية والأجهزة الطرفية، زي CPU والذاكرة والتخزين","البرامج والبيانات","نظام التشغيل","ملفات المستخدم",0,"البرمجيات = البرامج والبيانات اللي بتعمل على العتاد."],["برمجيات النظام هي…","البرامج اللازمة لتشغيل العتاد","برامج المستخدم النهائي","ملفات الصور","الأجهزة الطرفية",0,"زي نظام التشغيل."],["نظام التشغيل (OS) مسؤول عن…","الوظائف الأساسية للكمبيوتر، وله وظائف إدارة زي إدارة المهام والذاكرة والملفات","عمل الجداول الحسابية","تصميم الصور","الطباعة بس",0,"إدارة المهام والذاكرة والملفات."],["من أمثلة أنظمة التشغيل…","Windows وmacOS وAndroid OS","Word وExcel","Photoshop وIllustrator","Chrome وFirefox",0,"Word/Excel تطبيقات، وChrome متصفح."],["برنامج التطبيق (Application software)…","برامج بتعمل فوق برنامج النظام","برامج بتشغل العتاد بس","هو نفسه نظام التشغيل","قطعة هاردوير",0,"التطبيقات فوق النظام."]]},{"t":"الدوائر المنطقية","q":[["في أجهزة الكمبيوتر، الرقم 1 بيتعامل على إنه…","صحيح (true)، والـ 0 خاطئ (false)","0 صحيح والـ 1 خاطئ","الاتنين متساويين","رمز للحروف",0,"العمليات المنطقية شغالة على 0 و1."],["الدائرة المنطقية (Logic circuit) هي…","دائرة مصممة لأداء عمليات منطقية","دائرة كهربائية للشحن","دائرة صوت","دائرة إضاءة",0,"بتنفذ عمليات على 0 و1."],["جدول الصواب (Truth table)…","جدول بيوضح كل المجموعات الممكنة للمدخلات والمخرجات لدائرة منطقية","جدول أسعار","جدول ضرب","جدول بيانات في إكسل",0,"كل احتمالات المدخلات ومخرج كل واحدة."],["بوابة AND بتخرج 1 فقط لما…","كل المدخلات تكون 1","أي مدخل يكون 1","كل المدخلات 0","المدخلات مختلفة",0,"AND = اقتران منطقي، لازم الكل 1."],["دائرة الجمع النصفي (Half adder)…","بتمثل جمع أعداد مكونة من رقم واحد، وبتتكون من بوابات AND وOR وNOT","بتمثل طرح عددين","بتحسب النقل من البت الأدنى","بتقارن بين عددين",0,"نصفي = رقم واحد بس."],["دائرة الجمع الكامل (Full adder)…","بتاخد في اعتبارها النقل من البت الأدنى والنقل إلى البت الأعلى","بتجمع رقم واحد بس","مفيهاش بوابات منطقية","بتشتغل على النظام العشري",0,"الكامل بيشمل الـ carry in والـ carry out."]]}]},{"n":8,"title":"الشبكات","lessons":[{"t":"شبكات الكمبيوتر","q":[["شبكة المنطقة المحلية (LAN)…","بتربط الأجهزة في منطقة محدودة زي مدرسة أو منزل","بتربط دول وقارات","هي الإنترنت نفسها","شبكة بروتوكولات",0,"المحدودة = LAN، الواسعة = WAN."],["الإنترنت هو…","شبكة بتربط شبكات LAN وWAN على نطاق عالمي","شبكة محلية في المدرسة","بروتوكول واحد","برنامج متصفح",0,"الإنترنت شبكة شبكات."],["جهاز التوجيه (Router)…","بيرحّل ويعيد توجيه البيانات بين شبكات مختلفة","بيوصل كابلات بس","بيخزن الملفات","بيقدم صفحات الويب",0,"Hub بيوصل كابلات، Router بيوجّه بين شبكات."],["مزود خدمة الإنترنت (ISP)…","شركة بتسهّل الاتصال بالإنترنت، ولازم توقيع عقد معاها","برنامج على الكمبيوتر","بروتوكول نقل","نوع من الكابلات",0,"ISP = Internet Service Provider."],["الخادم الوكيل (Proxy server)…","خادم بيعمل كوسيط للوصول للإنترنت","خادم بيطبع الملفات","خادم بيرسل الإيميل","عميل بيطلب خدمات",0,"وسيط بين العميل والإنترنت."],["العميل (Client) هو…","حاسوب بيطلب خدمات من خادم","حاسوب بيقدم خدمات","نوع من الراوتر","بروتوكول",0,"الخادم بيقدم، العميل بيطلب."]]},{"t":"عناوين IP وأسماء النطاقات","q":[["عنوان IPv4 بيتمثل في…","أربع كتل كل واحدة 8 بت، مفصولة بنقطة، وكل كتلة من 0 لـ 255","ست كتل من 8 بت","رقم واحد من 0 لـ 1000","حروف بس",0,"32 بت = 4 × 8."],["عنوان IP الخاص (Private IP)…","بيُستخدم داخل شبكة محلية زي LAN","بيُستخدم على الإنترنت العام","بيتعين للراوتر بس","هو اسم النطاق",0,"العام على الإنترنت، الخاص داخل الشبكة المحلية."],["سبب الانتقال من IPv4 لـ IPv6 هو…","نفاد عناوين IPv4 بسبب الانتشار السريع للإنترنت، وIPv6 اتوسع لـ 128 بت","إن IPv4 بطيء","إن IPv6 أرخص","إن IPv4 مش بيدعم الأرقام",0,"128 بت = عناوين أكتر بكتير."],["اسم النطاق (Domain name)…","سلسلة أحرف بتُعيّن عشان عنوان IP الرقمي يبقى أسهل للفهم للبشر","عنوان IP بديل","بروتوكول نقل","نوع من الخوادم",0,"الاسم بديل مفهوم للرقم."],["نظام DNS…","بيربط أسماء النطاقات بعناوين IP والعكس، وخادم DNS هو المسؤول عن الدور ده","بيوزع عناوين IP على الأجهزة","بيشفّر البيانات","بيضغط الملفات",0,"DNS = دليل الأسماء."]]},{"t":"بروتوكول الاتصال","q":[["الحزمة (Packet) هي…","الوحدة المستخدمة عند تقسيم البيانات لأجزاء صغيرة عشان تتبعت عبر الشبكة، ومعاها header فيه معلومات الوجهة","ملف كامل","بروتوكول","نوع كابل",0,"التقسيم لحزم + header."],["بروتوكول TCP…","بيقسم البيانات لحزم، ويرتب الحزم المستلمة، ويطلب إعادة إرسال أي حزم مفقودة","بيؤكد الإرسال في الوقت الفعلي","بيعيّن عناوين IP","بيحوّل الأسماء لعناوين",0,"TCP = موثوقية وترتيب."],["بروتوكول UDP…","بيؤكد على إرسال البيانات في الوقت الفعلي، وبيُستخدم للمكالمات الصوتية وبث الفيديو","بيضمن إعادة إرسال الحزم المفقودة","بيعيّن عناوين IP","بيشفّر البيانات",0,"UDP = سرعة ووقت حقيقي بدون ضمان إعادة الإرسال."],["بروتوكول IP وظيفته…","يعيّن عناوين IP لتسليم الحزم للوجهة الصحيحة","يقسم البيانات","يرتب الحزم","يضغط البيانات",0,"IP = العنونة والتسليم."],["نموذج TCP/IP بيتكون من…","أربع طبقات: التطبيق، النقل، الإنترنت، واجهة الشبكة","طبقتين","سبع طبقات","ثلاث طبقات",0,"Application, Transport, Internet, Network interface."],["طبقة التطبيق (Application layer) في TCP/IP فيها بروتوكولات زي…","HTTP وSMTP","TCP وUDP","IP","Ethernet",0,"HTTP/SMTP تطبيق، TCP/UDP نقل، IP إنترنت، Ethernet واجهة شبكة."]]},{"t":"آلية عمل صفحات الويب والبريد الإلكتروني","q":[["الويب (WWW) هو…","نظام بيربط عدد لا حصر له من المحتويات على الإنترنت، والمستخدم بيبص من خلاله صفحات الويب","لغة برمجة","بروتوكول نقل","نوع من الخوادم",0,"WWW = شبكة الويب العالمية."],["اللغة المستخدمة لإنشاء صفحات الويب هي…","HTML","HTTP","TCP","SQL",0,"HTML = لغة بناء الصفحة، HTTP بروتوكول النقل."],["الـ URL…","بيمثل موقع صفحة الويب وطريقة التواصل","اسم الملف بس","نوع المتصفح","عنوان IP",0,"فيه اسم البروتوكول واسم المضيف واسم النطاق والملف."],["في هيكل الـ URL، الجزء اللي بيحدد نوع المنظمة زي gov أو edu أو co اسمه…","نوع المنظمة (Type of organization)","اسم الدولة","اسم الملف","اسم البروتوكول",0,"gov حكومية، co شركة، edu مدرسة، ac جامعة."],["رمز الدولة eg في اسم النطاق بيشير لـ…","مصر","اليابان","كوريا الجنوبية","الصين",0,"eg مصر، jp اليابان، kr كوريا، cn الصين."]]},{"t":"سرعة نقل البيانات على الشبكات","q":[["سرعة النقل (bps) معناها…","عدد البتات اللي يمكن نقلها في الثانية","عدد البايتات في الدقيقة","حجم الملف","زمن الاتصال",0,"bps = bits per second."],["1 ميجابت في الثانية (Mbps) بيساوي…","1,000 كيلوبت في الثانية","1,024 كيلوبت","100 كيلوبت","1,000,000 جيجابت",0,"في سرعات النقل بنستخدم 1000 مش 1024."],["وقت النقل = …","حجم البيانات بالبت ÷ سرعة نقل البيانات","حجم البيانات × سرعة النقل","السرعة ÷ الحجم","الحجم + السرعة",0,"الزمن = الحجم على السرعة."],["سرعة النقل الفعلية = …","سرعة الاتصال × كفاءة النقل","سرعة الاتصال + كفاءة النقل","سرعة الاتصال بس","الحجم ÷ الزمن × 100",0,"الكفاءة نسبة بتقلل السرعة الفعلية."],["لو عندك 20 ميجابايت بسرعة 40 ميجابت/ثانية وكفاءة 100%، وقت النقل تقريبًا…","4 ثواني","2 ثانية","20 ثانية","40 ثانية",0,"20MB = 160 ميجابت ÷ 40 = 4 ثواني."]]}]},{"n":9,"title":"قواعد البيانات","lessons":[{"t":"قواعد البيانات 1","q":[["قاعدة البيانات (Database) هي…","مجموعة منظمة من البيانات مخزنة بشكل يسهّل الوصول إليها لأغراض محددة","ملف وورد فيه نص","برنامج جداول حسابية","شبكة من الأجهزة",0,"منظمة + سهلة الوصول + البحث والمعالجة والمشاركة."],["نظام إدارة قواعد البيانات (DBMS)…","نظام بينشئ ويشغّل ويدير قواعد البيانات","لغة برمجة","نوع من الشبكات","ملف نصي",0,"DBMS = إنشاء + تشغيل + إدارة."],["تناسق البيانات (Data consistency) معناه…","ضمان إن العمليات المتزامنة على البيانات المشتركة ما تسببش تناقضات","منع التكرار والعبث","إدارة القاعدة منفصلة عن البرامج","عمل نسخ احتياطية",0,"التناسق ≠ التكامل: التكامل بيمنع التكرار والعبث والتحديث غير المصرح."],["استقلالية البيانات (Data independence) معناها…","إدارة قاعدة البيانات بشكل منفصل عن البرامج اللي بتستخدمها","منع العبث بالبيانات","تعيين أذونات الوصول","عمل نسخ احتياطية",0,"القاعدة مستقلة عن البرنامج."],["قاعدة البيانات الهرمية…","بيتم فيها تمثيل البيانات في هيكل هرمي يشبه الشجرة","هيكل زي الشبكة","جداول متعددة مرتبطة","بدون جداول خالص",0,"هرمي = شجرة، شبكي = شبكة، علائقي = جداول."],["قاعدة البيانات العلائقية (Relational)…","بيتم تنظيم البيانات في جداول متعددة مرتبطة ببعضها","هيكل شجرة","هيكل شبكة","ملفات نصية",0,"جداول + علاقات."]]},{"t":"قواعد البيانات 2 — العلائقية","q":[["الجدول في قاعدة البيانات العلائقية بيتكون من…","صفوف (سجلات) وأعمدة (حقول)","صور ورسومات","ملفات وفولدرات","شبكات وعقد",0,"records/rows + fields/columns."],["إنشاء علاقات بين جداول متعددة بيساعد على…","القضاء على البيانات المكررة والتعامل مع البيانات بشكل متكامل","زيادة حجم البيانات","منع البحث","إبطاء النظام",0,"العلاقات = تقليل التكرار."],["لغة SQL…","لغة بتُستخدم في قواعد البيانات العلائقية لمعالجة البيانات: تسجيل وإدراج واسترجاع وحذف","لغة تصميم صفحات ويب","بروتوكول شبكات","نظام تشغيل",0,"SQL = لغة معالجة القواعد العلائقية."],["عملية الانتقاء (Selection)…","بتستخرج وتعرض الصفوف اللي تستوفي شروط معينة","بتعرض أعمدة معينة بس","بتربط جداول متعددة","بتحذف الجدول",0,"انتقاء = صفوف بشروط، عرض = أعمدة."],["عملية العرض (Projection)…","بتعرض أعمدة معينة فقط من الجدول","بتعرض صفوف بشروط","بتنشئ جدول من جداول متعددة","بتحذف صفوف",0,"العرض بيختار أعمدة."],["عملية الربط (Join)…","بتنشئ جدول جديد عن طريق ربط المعلومات من جداول متعددة بناءً على شروط معينة","بتعرض أعمدة من جدول واحد","بتستخرج صفوف بشروط","بتشفر البيانات",0,"Join = دمج جداول."]]},{"t":"نظم المعلومات المختلفة","q":[["نظام معالجة المعاملات (TPS)…","بيسجل ويعالج المعاملات اليومية الروتينية للشركة، زي نقاط البيع POS وحجوزات الطيران","بيوفر تقارير دورية للمديرين","بيدعم القرارات غير الروتينية","بيوفر معلومات موجزة للمستوى التنفيذي",0,"TPS = العمليات اليومية."],["نظام المعلومات الإدارية (MIS)…","بيوفر تقارير دورية للمديرين لمساعدتهم في اتخاذ القرارات، زي تقارير المبيعات الشهرية","بيسجل المعاملات اليومية","بيدعم قرارات غير روتينية بالنمذجة","بيعرض مؤشرات الأداء للمستوى التنفيذي",0,"MIS = تقارير دورية."],["نظام دعم القرار (DSS)…","بيدعم المديرين في قرارات غير روتينية من خلال النمذجة والمحاكاة، زي تحليل ماذا لو","بيسجل المعاملات","بيوفر تقارير دورية بس","بيشغل العتاد",0,"DSS = نمذجة وسيناريوهات."],["نظام المعلومات التنفيذي (EIS)…","بيوفر معلومات موجزة للمستوى التنفيذي عن أداء المنظمة، زي لوحات التحكم ومؤشرات الأداء KPIs","بيسجل المعاملات اليومية","بيدير قواعد البيانات","بيوفر تقارير للموظفين",0,"EIS = أعلى مستوى إداري."],["التكامل الرأسي (Vertical Integration)…","ربط النظم على مستويات مختلفة من المنظمة، زي ربط TPS مع MIS","ربط نظم على نفس المستوى عبر أقسام مختلفة","دمج كل الوظائف في نظام واحد","حذف النظم القديمة",0,"رأسي = مستويات مختلفة، أفقي = نفس المستوى عبر أقسام."],["نظام تخطيط موارد المؤسسة (ERP)…","نظام متكامل بيجمع وظائف الأعمال المختلفة (محاسبة، موارد بشرية، سلسلة توريد، علاقات عملاء) في نظام واحد","نظام بيسجل المبيعات بس","نظام تشغيل للكمبيوتر","بروتوكول شبكات",0,"ERP = نظام واحد لكل وظائف المؤسسة."]]}]},{"n":10,"title":"تحليل البيانات","lessons":[{"t":"أنواع البيانات والتحليل","q":[["البيانات النوعية (Qualitative)…","بتوصف الصفات أو الخصائص، وبتنقسم لاسمية وترتيبية","أرقام يمكن قياسها","أرقام بدون صفر مطلق","نتايج الانحدار",0,"نوعية = صفات. كمية = أرقام."],["الجنس واللون والمدينة أمثلة على بيانات…","اسمية (Nominal)، فئات بدون ترتيب","ترتيبية (Ordinal)","فاصلة (Interval)","نسبية (Ratio)",0,"اسمية = مفيش ترتيب. ترتيبية = فيها ترتيب زي مستوى التعليم والتقييمات."],["درجة الحرارة والتاريخ أمثلة على بيانات…","فاصلة (Interval)، رقمية بدون نقطة صفر مطلقة","نسبية (Ratio)","اسمية","ترتيبية",0,"الفاصلة مالهاش صفر مطلق، فالنسب فيها مش ذات معنى."],["الطول والوزن والدخل أمثلة على بيانات…","نسبية (Ratio)، فيها نقطة صفر مطلقة والنسب ذات معنى","فاصلة","اسمية","ترتيبية",0,"النسبية فيها صفر حقيقي."],["مقاييس النزعة المركزية هي…","المتوسط والوسيط والمنوال","المدى والتباين والانحراف المعياري","الارتباط والانحدار","التردد والفئة",0,"التشتت = المدى والتباين والانحراف المعياري."],["الإحصاء الاستدلالي (Inferential)…","بيستنتج خصائص المجتمع كله من بيانات عينة، باستخدام اختبارات الفروض وفترات الثقة","بيلخص البيانات ويوصفها","بيرسم المدرج التكراري","بيحسب المتوسط بس",0,"الوصفي بيلخص، الاستدلالي بيستنتج من عينة."]]},{"t":"تحليل البيانات 1 — جمع البيانات","q":[["جدول التوزيع التكراري…","بينظم ويلخص البيانات، وبيوضح كل فئة وعدد القيم فيها","بيرسم خط انحدار","بيحسب معامل الارتباط","بيحوّل للنظام الثنائي",0,"فئات + تكرار."],["الفئة (class) في جدول التوزيع التكراري هي…","الفاصل الزمني اللي بتتقسم عليه البيانات","عدد القيم في الفئة","نقطة منتصف الفئة","الفرق بين أكبر وأصغر قيمة",0,"عرض الفئة = عرض الفاصل، علامة الفئة = نقطة المنتصف."],["التكرار (frequency) هو…","عدد قيم البيانات اللي جوه كل فئة","عدد الفئات","منتصف الفئة","مجموع البيانات",0,"التكرار = العدد في الفئة."],["المدرج التكراري (Histogram) هو…","جدول توزيع تكراري مقدم في شكل رسم بياني شريطي","مخطط مبعثر","مخطط صندوق وشارب","جدول بيانات عادي",0,"Histogram = أعمدة للفئات."],["المتوسط (Mean) هو…","القيمة الناتجة عن قسمة مجموع البيانات على عدد نقاط البيانات، وفي الجداول بنستخدم AVERAGE","القيمة اللي بتتكرر أكتر","القيمة اللي في النص","الفرق بين أكبر وأصغر قيمة",0,"المتوسط = مجموع ÷ عدد."]]},{"t":"تحليل البيانات 2 — الرباعي والصندوق والشارب","q":[["الرباعي (Quartile) هو…","الأرقام اللي بتقسم البيانات لـ أربعة أجزاء متساوية بعد ترتيبها تصاعديًا","الأرقام اللي بتقسم البيانات لنصين","عدد قيم البيانات","مقياس التشتت الوحيد",0,"أربعة أجزاء = ثلاثة أرباعيات."],["الرباعي الثاني (Second quartile) هو…","الوسيط (Median)","أكبر قيمة","أصغر قيمة","المتوسط الحسابي",0,"Q2 = الوسيط."],["من خطوات تحديد الرباعيات…","ترتيب البيانات تصاعديًا وتحديد الوسيط، وبعدها تقسيم البيانات لمجموعتين وتحديد وسيط كل مجموعة","حساب مجموع البيانات","رسم المدرج التكراري","حساب الانحراف المعياري",0,"الوسيط كحد فاصل."],["مخطط الصندوق والشارب (Box-and-whisker) بيمثل…","القيمة الدنيا، الرباعي الأول، الرباعي الثاني، الرباعي الثالث، والقيمة القصوى في شكل واحد","التردد والفئة","الارتباط بين متغيرين","خط الانحدار",0,"خمس قيم في رسم واحد."],["في رسم الصندوق والشارب، الصندوق بيتعمل إزاي؟","الرباعي الأول حافة والرباعي الثالث الحافة التانية، وبيتطلع خطوط للقيمتين الدنيا والقصوى","الرباعي الأول والقيمة العظمى","المتوسط والوسيط","أصغر وأكبر قيمة بس",0,"الصندوق بين Q1 وQ3."]]},{"t":"تحليل البيانات 3 — التباين والانحراف المعياري","q":[["التباين (Variance) هو…","متوسط مربعات الانحرافات عن المتوسط، وكل ما زاد زاد تشتت البيانات","الفرق بين أكبر وأصغر قيمة","نقطة منتصف البيانات","مجموع البيانات",0,"التباين = متوسط (x - المتوسط)²."],["الانحراف المعياري = …","الجذر التربيعي للتباين","التباين × 2","مربع التباين","المدى ÷ 2",0,"s = √variance."],["دالة التباين في Excel…","VAR.P","AVERAGE","STDEV.P","CORREL",0,"في Google Sheets: VARP، والانحراف المعياري STDEV.P."],["الانحراف المعياري لازم يتعبّر…","بنفس وحدة قياس البيانات","بمربع وحدة القياس","بالنسبة المئوية دايمًا","من غير وحدة",0,"لو البيانات درجة مئوية، الانحراف بالدرجة."],["الخطوة الأولى في حساب الانحراف المعياري…","تحديد متوسط البيانات","تربيع الانحرافات","حساب التباين","أخذ الجذر التربيعي",0,"الترتيب: متوسط → انحراف لكل نقطة → تربيع → تباين → جذر."]]},{"t":"تحليل البيانات 4 — المخططات المبعثرة والارتباط","q":[["المخطط المبعثر (Scatter Plot)…","رسم بياني بيمثل نقاط على مستوى باستخدام أزواج من المتغيرات x وy كإحداثيات","رسم أعمدة للفئات","جدول توزيع تكراري","مخطط صندوق وشارب",0,"نقاط (x,y)."],["لما x وy بيزيدوا مع بعض، الارتباط اسمه…","إيجابي (طردي)","سلبي","مفيش ارتباط","سببي",0,"زيادة مع زيادة = طردي."],["لما واحد بيزيد والتاني بيقل، الارتباط…","سلبي","إيجابي","مفيش ارتباط","مش معروف",0,"عكس بعض = سلبي."],["معامل الارتباط r بيتكون في المدى…","من -1 إلى 1","من 0 إلى 1","من 0 إلى 100","من -100 إلى 100",0,"r قريب من 1 ارتباط إيجابي قوي، وقريب من -1 سلبي قوي."],["لو r = 0…","مفيش ارتباط بين المتغيرين","ارتباط إيجابي قوي","ارتباط سلبي قوي","ارتباط تام",0,"صفر = مفيش علاقة خطية."],["العلاقة السببية (Causal) هي…","علاقة يكون فيها أحد الأمرين السبب والآخر النتيجة","أي ارتباط بين متغيرين","ارتباط ضعيف","ارتباط سلبي",0,"الارتباط مش دايمًا معناه سببية."]]},{"t":"تحليل البيانات 5 — تحليل الانحدار","q":[["تحليل الانحدار (Regression)…","طريقة لدراسة وتوضيح العلاقة بين القيمة الناتجة والقيمة السببية، وبيُستخدم في التنبؤات والمحاكاة","طريقة لضغط البيانات","طريقة لترتيب البيانات","نوع من الشبكات",0,"x سببي، y ناتج."],["في معادلة خط الانحدار y = ax + b، المتغير x هو…","المتغير السببي","المتغير الناتج","الثابت","الخطأ",0,"y هو الناتج المتوقع."],["طريقة المربعات الصغرى (Least squares)…","بتُستخدم لتقليل الخطأ الرأسي (المتبقي - Residual) بين نقاط البيانات الفعلية وخط الانحدار","بتضاعف حجم البيانات","بتحذف النقاط الشاذة","بترسم المدرج التكراري",0,"أقل مجموع لمربعات المسافات."],["لو خط الانحدار y = 0.0287x + 297.86 وقيمة x = 5,000، القيمة المتوقعة لـ y تقريبًا…","441","297","500","5,000",0,"0.0287 × 5000 = 143.5 + 297.86 ≈ 441."],["الانحدار البسيط (Simple Regression)…","بيتنبأ بالمتغير الناتج y باستخدام متغير سببي واحد x","بيستخدم أكتر من متغير سببي","مش بيتنبأ بحاجة","بيستخدم النماذج العشوائية",0,"بسيط = متغير سببي واحد."]]}]},{"n":11,"title":"المحاكاة","lessons":[{"t":"النمذجة","q":[["النموذج (Model) هو…","تمثيل مبسط لظاهرة مستهدفة، زي الخريطة اللي بتظهر الطرق والمباني الأساسية بس","نسخة مطابقة بالكامل من الواقع","برنامج محاسبة","قاعدة بيانات",0,"تبسيط مع الحفاظ على المعلومات الأساسية."],["النمذجة (Modeling) هي…","عملية إنشاء نماذج للأحداث أو الظواهر","عملية قياس الظواهر","عملية حذف البيانات","عملية ضغط الملفات",0,"إنشاء النماذج."],["النموذج الثابت (Static)…","ما بيخضعش لتغييرات بمرور الوقت، زي مخطط تخطيط الغرفة","بيتأثر بالتغيرات مع الوقت","نتيجته مش واحدة","فيه عشوائية",0,"الثابت لا يتغير، الديناميكي يتأثر بالوقت."],["النموذج الحتمي (Deterministic)…","ما بيظهرش سلوك غير منتظم، وفيه نتيجة واحدة، زي رصيد الحساب البنكي","نتيجته مش واحدة أبدًا","فيه أرقام عشوائية","بيتغير عشوائيًا",0,"الحتمي نتيجة واحدة، الاحتمالي نتايج متعددة."],["نتائج رمي النرد وتوقعات الطقس أمثلة على نموذج…","احتمالي (Probabilistic)","حتمي","ثابت","مادي",0,"فيها عشوائية ونتايج مش واحدة."],["النموذج المادي (Physical Model)…","تمثيل فيزيائي لشيء ما، زي النموذج المكبر أو نموذج الحمض النووي","تمثيل رياضي","قاعدة بيانات","رسم بياني",0,"مادي = مجسم/فيزيائي."]]},{"t":"المحاكاة 1","q":[["المرجع النسبي (Relative Reference) في جداول البيانات…","بيتغير موضع الخلية المشار إليها تلقائيًا عند نسخ الصيغة","بيفضل ثابت","بيشير لخلية واحدة بس","بيستخدم $",0,"النسبي بيتحرك، المطلق بيتثبت."],["المرجع المطلق (Absolute Reference)…","بيحافظ على موضع الصف أو العمود ثابت باستخدام علامة $","بيتغير مع النسخ","مش بيتستخدم في المعادلات","بيشتغل في الأرقام بس",0,"زي $C$3: ثابت في النسخ."],["المراجع المطلقة بتفيد لما…","تكون فيه قيمة ثابتة بتتطبق على الورقة كلها، زي معدل الضريبة أو الفايدة","نعمل نسخ سريع","نحسب المتوسط","نرسم مدرج تكراري",0,"القيمة الثابتة ما تتغيرش مع النسخ."],["المحاكاة (Simulation) هي…","التلاعب بنموذج للتنبؤ بظواهر أو أحداث، لما يكون صعب استخدام الكائنات الحقيقية","حذف النموذج","قياس مباشر للواقع","ضغط البيانات",0,"محاكاة = تجريب على النموذج."],["في محاكاة حجم الماء في وعاء، حجم الماء بيتوقف على…","معدل تدفق المياه والوقت المنقضي","لون الوعاء","درجة حرارة الغرفة بس","حجم الملف",0,"حجم الماء = معدل التدفق × الوقت."]]},{"t":"المحاكاة 2 — النماذج الاحتمالية","q":[["الرقم العشوائي (Random Number)…","رقم يمكن أن يظهر باحتمال متساوٍ في نطاق معين","رقم بيتكرر كل مرة","رقم ثابت","رقم من غير نطاق",0,"احتمال متساوٍ داخل النطاق."],["دالة RAND() في جداول البيانات…","بتولّد رقم عشوائي بين 0 و1","بتحسب المجموع","بتحسب المتوسط","بتعمل شرط",0,"RAND()*6+1 بيدي رقم من 1 لأقل من 7."],["دالة IF…","بتعرض قيمة لو الشرط المنطقي صحيح وقيمة تانية لو غلط","بتحسب المجموع","بتولّد رقم عشوائي","بترتب البيانات",0,"IF بتقارن وتختار."],["طريقة مونت كارلو…","طريقة لحل المشكلات باستخدام أرقام عشوائية في النماذج الاحتمالية","طريقة لضغط الملفات","طريقة لترتيب الجداول","نوع من الشبكات",0,"Monte Carlo = عشوائية + نماذج احتمالية."],["لتقدير قيمة π بطريقة مونت كارلو، بنعمل إيه؟","بنولّد نقاط عشوائية في مربع ونحسب نسبة اللي وقعت جوه ربع الدائرة، وبنضرب النسبة في 4","بنقيس قطر دايرة","بنحسب المحيط ÷ 2","بنرسم خط انحدار",0,"π ≈ 4n/N."]]},{"t":"قوائم الانتظار (Queues)","q":[["قائمة الانتظار (Queue) هي…","خط بيتشكل لما العملاء يستنوا خدمة، زي الكاشير أو معلم جذب في مدينة ملاهي","قاعدة بيانات","بروتوكول شبكة","نوع من الملفات",0,"نظام خدمة بالترتيب."],["لو مفيش عميل عند الكاشير، وقت بدء خدمة العميل الجديد = …","الوقت اللي وصل فيه العميل للكاشير","وقت انتهاء خدمة العميل اللي قبله","صفر دايمًا","متوسط وقت الخدمة",0,"مفيش طابور، فيبدأ فورًا."],["وقت انتهاء الخدمة = …","وقت بدء الخدمة + مدة الخدمة","وقت الوصول + وقت الانتظار","مدة الخدمة بس","وقت بدء الخدمة - وقت الوصول",0,"الانتهاء = البداية + المدة."],["وقت الانتظار = …","وقت بدء الخدمة - وقت الوصول","وقت الانتهاء - وقت البدء","مدة الخدمة","وقت الوصول + مدة الخدمة",0,"الانتظار = من وصوله لحد ما بدأوا يخدموه."],["نموذج قوائم الانتظار بيتطبق كمان على…","العمليات الحاسوبية زي معالجة المهام في وحدة المعالجة المركزية وطابور الطباعة","تصميم الصور بس","ضغط الفيديو","تشفير البيانات",0,"أي خدمة بالترتيب، بشر أو عمليات."]]}]},{"n":12,"title":"البرمجة","lessons":[{"t":"الخوارزميات","q":[["الخوارزمية (Algorithm) هي…","طريقة أو إجراء لحل مشكلة معينة","لغة برمجة","نوع من البيانات","جهاز كمبيوتر",0,"خطوات حل المشكلة."],["المخطط الانسيابي (Flowchart)…","طريقة لتوضيح تدفق عملية واحدة","طريقة لتوضيح العمليات المتوازية","جدول بيانات","نوع من الخوارزميات العشوائية",0,"الانسيابي لعملية واحدة، مخطط النشاط للعمليات المتوازية."],["مخطط النشاط (Activity diagram) مناسب لتمثيل…","تدفقات العملية المتوازية","عملية واحدة بس","جدول بيانات","الأرقام الثنائية",0,"بيتعامل مع تدفقات متوازية زي سحب الفلوس من ATM."],["هياكل التحكم الثلاثة في الخوارزميات هي…","البنية التسلسلية والتفرع والتكرار","الإدخال والإخراج والتخزين","الجمع والطرح والضرب","المتغير والثابت والدالة",0,"Sequential, Branching, Repeating."],["لغة البرمجة هي…","لغة بتُستخدم للتعبير عن الخوارزميات بطريقة الكمبيوتر يفهمها","لغة بشرية","بروتوكول شبكة","نظام تشغيل",0,"وبعدها بتترجم للغة الآلة."],["إيه استخدام JavaScript في صفحات الويب؟","إضافة تفاعل للصفحة","تغيير نوع كابل الشبكة","تحويل الصفحة لملف صوت","تخزين الملفات على القرص",0,"JavaScript بتخلّي الصفحة تستجيب للمستخدم، وممكن تشتغل كمان خارج المتصفح."]]},{"t":"أساسيات البرمجة 1 — المتغيرات والبنية التسلسلية","q":[["الدالة print…","بتعرض النص أو القيمة اللي بين الأقواس","بتخزن قيمة في متغير","بتقارن قيمتين","بتعمل حلقة",0,"النص بيتحط بين علامات اقتباس، والأرقام من غيرها."],["المتغير (Variable)…","زي مربع لتخزين البيانات، ويمكن استرجاعها منه","دالة جاهزة","نوع من الملفات","قيمة ثابتة ما تتغيرش",0,"تخزين واسترجاع."],["الرمز = في البرمجة معناه…","تعيين الجانب الأيمن للجانب الأيسر (تخصيص)، مش يساوي","يساوي رياضيًا","مقارنة","جمع",0,"معامل التخصيص = assignment."],["a // b في البرمجة بيدي…","خارج القسمة الصحيح","باقي القسمة","الأس","الضرب",0,"// خارج القسمة، % الباقي، ** الأس."],["a % b بيدي…","باقي قسمة a على b","خارج القسمة","الأس","القيمة المطلقة",0,"% = Remainder."]]},{"t":"أساسيات البرمجة 2 — الحلقة والتفرع","q":[["العبارة for بتُستخدم عشان…","تنفيذ عملية بشكل متكرر","تخزين قيمة","عرض نص مرة واحدة","مقارنة قيمتين",0,"حلقة تكرار."],["range(0, 4) في حلقة for بيدي القيم…","0 و1 و2 و3","0 و1 و2 و3 و4","1 و2 و3 و4","4 بس",0,"بيبدأ من 0 وينتهي قبل 4."],["range(1, 7, 2) بيدي…","1 و3 و5","1 و2 و3 و4 و5 و6","1 و3 و5 و7","2 و4 و6",0,"الخطوة 2: 1، 3، 5."],["للتفرع على أكتر من احتمال في بايثون بنستخدم…","if وelif وelse","for وwhile","print وinput","append وrange",0,"if شرط، elif شرط تاني، else الباقي."],["الشرط i % 2 == 0 بيتحقق لما i تكون…","رقم زوجي","رقم فردي","صفر بس","أكبر من 100",0,"باقي القسمة على 2 = صفر يعني زوجي."]]},{"t":"البرمجة التطبيقية 1 — القوائم","q":[["القائمة (list/array)…","مجموعة من عناصر البيانات مرتبة بالتسلسل، وبتسمح بإدارة البيانات بشكل جماعي","قيمة واحدة","دالة حسابية","ملف نصي",0,"عناصر متسلسلة."],["لإضافة عنصر في آخر القائمة بنستخدم…","append","print","range","if",0,"Array name.append(data)."],["ترتيب العناصر (index) في القائمة بيبدأ من…","0","1","-1","حسب القائمة",0,"مهم جدًا في أسئلة الامتحان."],["لو week = ['Mon','Tue','Wed'] فقيمة week[1] هي…","Tue","Mon","Wed","خطأ",0,"index 0 = Mon، و1 = Tue."]]},{"t":"البرمجة التطبيقية 2 — هياكل البيانات","q":[["المصفوفة ثنائية الأبعاد…","عناصرها بتتمثل بـ a[i][j]، حيث i الصف وj العمود","عناصرها في صف واحد","مفيهاش فهارس","بتخزن رقم واحد",0,"صف وعمود."],["في a = [['A','B','C'],['F','G','H']] فقيمة a[1][2] هي…","H","C","G","B",0,"الصف 1 = ['F','G','H']، والعمود 2 = H."],["للحصول على مجموع عناصر مصفوفة a…","بنلف على العناصر بـ for ونجمع كل عنصر في متغير sum","بنستخدم print(a)","بنستخدم append","بنستخدم if بس",0,"حلقة + متغير مجموع."],["لإيجاد أكبر قيمة في مصفوفة…","بنبدأ بقيمة أول عنصر، ونقارن كل عنصر بيها ونحدّثها لو أكبر","بنستخدم append","بنستخدم range بس","بنستخدم print",0,"max مع مقارنة وتحديث."]]}]},{"n":13,"title":"الذكاء الاصطناعي التوليدي","lessons":[{"t":"الذكاء الاصطناعي التوليدي","q":[["الذكاء الاصطناعي التوليدي (Generative AI)…","بينفذ المهام الذهنية والمعرفية محاكاة للإنسان، وبيحسّن سير العمليات ويرفع الإنتاجية","بس بيحسب الأرقام","بيمسح الملفات","بيشتغل في الشبكات بس",0,"توليد أفكار، تلخيص نصوص، دعم تعليم، برمجة."],["آلية عمل الذكاء الاصطناعي التوليدي بتعتمد على…","توليد نص طبيعي بالتنبؤ بالكلمة الأكثر احتمالية للظهور بناءً على السياق","البحث في قاعدة بيانات للحقائق","حساب المعادلات","التخزين السحابي",0,"نمذجة احتمالية مش حقائق يقينية."],["الأوامر التوجيهية اللي المستخدم بيدخلها للذكاء الاصطناعي اسمها…","Prompts","Tags","Scripts","Keys",0,"Prompts = أوامر توجيهية."],["من تنبيهات استخدام الذكاء الاصطناعي التوليدي…","ما تسلّمش بصحة مخرجاته بنسبة 100%","إنه دايمًا صح","إنه مش بيعمل أخطاء","إنه بديل عن المذاكرة",0,"مخرجاته احتمالية ومحتاجة مراجعة."],["من أشهر أدوات الذكاء الاصطناعي التوليدي…","Google Gemini وChatGPT وMicrosoft Copilot","Word وExcel","Chrome وFirefox","Windows وmacOS",0,"أدوات توليدية."]]},{"t":"HTML وCSS","q":[["HTML هي…","اللغة الأساسية لعرض صفحات المواقع عبر المتصفحات، ووظيفتها بناء الهيكل الإنشائي للصفحة","لغة التصميم والألوان","لغة برمجة تفاعلية","بروتوكول شبكات",0,"HTML = الهيكل والمحتوى."],["CSS هي…","اللغة المسؤولة عن شكل وتصميم صفحة الويب: أحجام النصوص والخطوط وألوان الخلفيات","لغة الهيكل","قاعدة بيانات","لغة برمجة كاملة",0,"CSS = التصميم."],["ميزة استخدام ملف CSS منفصل…","تقدر تغيّر لون كل الفقرات من مكان واحد بدل تعديل كل فقرة","بتسرّع النت","بتخلي الصفحة أأمن","بتضغط الصور",0,"تعديل مركزي."],["الوسم link في HTML…","بيُستخدم لتضمين ملف CSS داخل الصفحة","بيضيف صورة","بيعمل زر","بيشغل JavaScript",0,"link للـ CSS، script للـ JS."]]},{"t":"HTML وJavaScript","q":[["JavaScript…","لغة برمجة بتشتغل داخل متصفحات الويب، وبتضيف تفاعلية للصفحة","لغة تصميم","لغة استعلام قواعد بيانات","بروتوكول نقل",0,"تفاعلية واستجابة لإجراءات المستخدم."],["لتحويل الصفحة لتفاعلية بنستخدم…","JavaScript","HTML بس","CSS بس","SQL",0,"JS هي لغة التفاعل."],["للوصول لعنصر في الصفحة عن طريق الـ id بنستخدم…","document.getElementById","addEventListener","print","append",0,"getElementById بيجيب العنصر بالـ id."],["الخاصية textContent بتُستخدم عشان…","تحدد أو توصل للمحتوى النصي داخل أي وسم","تغير لون النص","تحذف العنصر","تعمل زر",0,"تغيير النص داخل الوسم."],["لتنفيذ كود لما المستخدم يضغط زر بنستخدم…","addEventListener","getElementById","textContent","link",0,"مستمع للأحداث."]]},{"t":"مشاريع الويب — تطبيق اختبارات ولعبة تكسير القوالب","q":[["لتضمين JavaScript داخل صفحة HTML بنستخدم الوسم…","script","link","style","button",0,"script للكود، link للملفات الخارجية زي CSS."],["تغيير لون خلفية الصفحة في CSS بيتم عن طريق…","body","button","script","head",0,"body = الصفحة كلها."],["الرسوم المتحركة (Animation) على زر في CSS بتتعمل…","بتحديد خصائص الحركة على button.","بـ getElementById","بـ append","بـ print",0,"CSS بيعمل الحركة، JS بيتحكم في الحدث."],["في تطبيق الاختبارات، الإجابة الصح والغلط بتتحدد عن طريق…","مقارنة إجابة المستخدم بالإجابة الصح بكود JavaScript","ملف CSS","وسم p","رابط URL",0,"المنطق في JS."],["في لعبة تكسير القوالب، الحركة والتصادم بين الكورة والمضرب بيتحكموا بـ…","حلقة تحديث مستمرة في JavaScript","ملف HTML","خط CSS","الماوس بس",0,"update loop بيحسب الموضع والتصادم."]]}]}],"tracks":[{"n":101,"title":"JavaScript","lessons":[{"t":"الأساسيات","q":[["الفرق بين let وconst في JavaScript…","const ما ينفعش نعيد تعيين قيمتها، وlet ينفع","const للجمل وlet للكلام","مفيش فرق","let ما ينفعش تستخدمها",0,"const = ثابت بعد التعيين."],["console.log(5 + \"5\") هيطبع…","55","10","خطأ","5 5",0,"رقم + نص = دمج نصي."],["=== في JavaScript معناها…","مقارنة بالقيمة والنوع مع بعض","تعيين قيمة","مقارنة بالقيمة بس","لا يساوي",0,"== بتقارن القيمة بعد التحويل، === بتقارن النوع كمان."],["let age = 15; نوع البيانات ده…","رقم (Number)","نص (String)","منطقي (Boolean)","مصفوفة (Array)",0,"الأرقام من غير علامات اقتباس."]]},{"t":"الشروط","q":[["لو عايز تنفذ كود لما الشرط يتحقق وعكسه لما ما يتحققش، بتستخدم…","if وelse","for وwhile","console.log","push",0,"التفرع."],["if (x > 5) وx = 3، الكود اللي جوه if…","مش هيتنفذ","هيتنفذ","هيديني خطأ","هيتنفذ مرتين",0,"3 مش أكبر من 5."],["الرمز && معناه…","و (لازم الشرطين يتحققوا)","أو","نفي","يساوي",0,"&& = AND، || = OR، ! = NOT."],["else if بتستخدم عشان…","تفحص شرط تاني لو الشرط الأول غلط","تعيد الكود","تعمل حلقة","تعرف متغير",0,"سلسلة شروط."]]},{"t":"الحلقات","q":[["for (let i = 0; i \u003c 3; i++) هتلف كام مرة؟","3 مرات","مرة واحدة","4 مرات","ما تلفش",0,"i = 0,1,2."],["while بتلف طول ما…","الشرط صحيح","الكود موجود","المتغير صفر","فيه دالة",0,"الحلقة بتقف لما الشرط يبقى غلط."],["لو شرط الحلقة دايمًا صحيح، النتيجة…","حلقة لا نهائية","خطأ في الكود","الحلقة تتجاهل","الحلقة تلف مرة",0,"لازم نغيّر المتغير جوه الحلقة."],["break جوه الحلقة…","بتوقف الحلقة فورًا","تكمل للتكرار اللي بعده","تعيد من الأول","تطبع النتيجة",0,"break = خروج."]]},{"t":"الدوال","q":[["function add(a, b) { return a + b; } الدالة دي…","بتاخد قيمتين وترجع مجموعهم","بتطبع مجموعهم بس","ما بترجعش حاجة","بتعمل مصفوفة",0,"return بترجع القيمة."],["return جوه الدالة…","بتوقف تنفيذ الدالة وترجع القيمة","بتطبع القيمة","بتعيد الدالة من الأول","بتعمل متغير",0,"أي كود بعد return مش بيتنفذ."],["الدالة اللي مش بترجع قيمة…","بترجع undefined","بترجع 0","بتديني خطأ","بترجع null دايمًا",0,"undefined = مفيش قيمة مرجعة."],["add(2, 3) لما نستخدم الدالة السابقة…","ترجع 5","تطبع add","ترجع 23","ترجع 6",0,"a=2 وb=3."]]},{"t":"المصفوفات","q":[["let a = [10, 20, 30]; a.length بيدي…","3","30","2","0",0,"عدد العناصر."],["a[0] في المصفوفة السابقة…","10","20","30","خطأ",0,"الفهرس بيبدأ من صفر."],["لإضافة عنصر في آخر المصفوفة…","a.push(40)","a.add(40)","a.append(40)","a + 40",0,"push في JavaScript، append في بايثون."],["للف على كل عناصر المصفوفة…","a.forEach(item => { ... })","for (a)","print(a)","a.length",0,"forEach بتلف على العناصر."]]},{"t":"التعامل مع الصفحة (DOM)","q":[["document.getElementById(\"title\") بيعمل إيه؟","بيجيب العنصر اللي عنده id = title","بيعمل عنصر جديد","بيحذف العنصر","بيغير لون العنصر",0,"الوصول بالـ id."],["لتغيير النص اللي جوه عنصر…","element.textContent = \"نص جديد\"","element.color = \"red\"","element.delete()","document.write",0,"textContent للنص."],["لتنفيذ دالة لما المستخدم يضغط زر…","button.addEventListener(\"click\", fn)","button.click = fn","button.on = fn","button.print()",0,"مستمع حدث click."],["لاختيار عنصر بأي محدد CSS بنستخدم…","document.querySelector","document.getElementById","document.write","console.log",0,"querySelector بياخد محدد زي .class أو #id."]]}]},{"n":102,"title":"C++","lessons":[{"t":"أول برنامج","q":[["لطباعة نص في C++ بنستخدم…","cout \u003c\u003c \"Hello\";","print(\"Hello\")","console.log(\"Hello\")","echo Hello",0,"cout من مكتبة iostream."],["المكتبة اللي لازم نضمّنها عشان cout وcin…","#include \u003ciostream>","#include \u003cmath>","#include \u003cstring>","#include \u003cvector>",0,"iostream للإدخال والإخراج."],["الدالة اللي البرنامج بيبدأ منها…","int main()","void start()","begin()","program()",0,"main نقطة البداية."],["نهاية كل جملة في C++…","بفاصلة منقوطة ;","بنقطة .","مفيش حاجة","بقوس }",0,"; إجبارية."]]},{"t":"المتغيرات والمدخلات","q":[["لتخزين عدد صحيح بنستخدم…","int","double","char","string",0,"int للأعداد الصحيحة، double للكسور."],["لتخزين كسر عشري…","double","int","char","bool",0,"double = أرقام عشرية."],["لقراءة قيمة من المستخدم…","cin >> x;","cout \u003c\u003c x;","input(x)","read(x)",0,"cin للقراءة، cout للطباعة."],["char بيخزن…","حرف واحد","كلمة كاملة","رقم عشري","صح أو غلط",0,"حرف واحد بين علامات ' '."]]},{"t":"الشروط","q":[["للمقارنة بين قيمتين في C++ بنستخدم…","==","=",":=","equals",0,"= تعيين، == مقارنة."],["if (x = 5) فيها…","خطأ منطقي، لأن = تعيين مش مقارنة","مقارنة صحيحة","حلقة","دالة",0,"لازم ==."],["لو عندك احتمالات كتير لقيمة متغير واحد، الأنسب…","switch","while","cout","#include",0,"switch للحالات المتعددة."],["الشرط if (x > 5 && y \u003c 3) بيتحقق لما…","الشرطين صح","أي شرط صح","شرط واحد بس","مفيش شرط",0,"&& = و."]]},{"t":"الحلقات","q":[["for (int i = 0; i \u003c 5; i++) هتلف…","5 مرات","4 مرات","6 مرات","مرة واحدة",0,"i = 0..4."],["حلقة while بتحتاج…","شرط، ولازم نغيّر المتغير جوه الحلقة","متغير بس","دالة","مصفوفة",0,"وإلا تبقى لا نهائية."],["do while بتنفذ الكود…","مرة على الأقل قبل فحص الشرط","بعد فحص الشرط بس","ما بتنفذش","لما الشرط غلط",0,"الفرق عن while."],["للخروج من الحلقة فورًا…","break","continue","return 0","exit",0,"continue بتتخطى التكرار الحالي بس."]]},{"t":"الدوال","q":[["int add(int a, int b) { return a + b; } نوع القيمة المرجعة…","int","void","double","string",0,"مكتوب قبل اسم الدالة."],["الدالة اللي ما بترجعش قيمة نوعها…","void","int","null","empty",0,"void = بدون قيمة مرجعة."],["return جوه الدالة…","بتنهي الدالة وترجع القيمة","بتطبع القيمة","بتعيد الحلقة","بتعرف متغير",0,"الكود بعد return مش بيتنفذ."],["الدالة لازم تتعرف قبل…","ما نستدعيها في الكود","ما نعمل main","ما نكتب #include","ما نطبع",0,"التعريف قبل الاستخدام."]]},{"t":"المصفوفات","q":[["int a[5]; عدد العناصر…","5 عناصر بفهارس من 0 لـ 4","5 عناصر بفهارس من 1 لـ 5","6 عناصر","عنصر واحد",0,"الفهرس من 0."],["a[0] بيعني…","أول عنصر في المصفوفة","آخر عنصر","عدد العناصر","خطأ",0,"الصفر = الأول."],["للوصول لآخر عنصر في مصفوفة حجمها 5…","a[4]","a[5]","a[0]","a[last]",0,"آخر فهرس = الحجم - 1."],["للف على مصفوفة…","for (int i = 0; i \u003c 5; i++) { ... a[i] ... }","cout \u003c\u003c a;","if (a)","print(a)",0,"حلقة بعداد من 0 لحجم المصفوفة."]]}]},{"n":103,"title":"أكواد عامة","lessons":[{"t":"تتبع الكود","q":[["x = 3 ثم x = x + 2، قيمة x…","5","3","2","32",0,"التعيين بياخد القيمة الأخيرة."],["total = 0، ولفينا i من 1 لـ 5 وجمعنا total = total + i، الناتج…","15","5","10","6",0,"1+2+3+4+5 = 15."],["a = 5 وb = 7، وبعدها temp = a; a = b; b = temp; النتيجة…","a = 7 وb = 5","a = 5 وb = 7","الاتنين 7","الاتنين 5",0,"التبديل بمتغير مؤقت."],["لو الكود بيطبع i جوه حلقة من 0 لـ 3، هيطبع…","0 1 2","1 2 3","0 1 2 3","3 2 1",0,"بيبدأ من صفر وينتهي قبل 3."],["x = 10 ثم x = x % 3، قيمة x…","1","3","10","0",0,"10 ÷ 3 = 3 والباقي 1."]]},{"t":"الأخطاء والتصحيح","q":[["خطأ الـ Syntax…","خطأ في قواعد كتابة اللغة، زي ناقص قوس أو فاصلة منقوطة","خطأ في منطق البرنامج","خطأ وقت التشغيل","خطأ في التصميم",0,"الكود ما بيتنفذش أصلاً."],["البرنامج بيشتغل وبيدي نتيجة غلط من غير رسالة خطأ. ده…","خطأ منطقي (Logic error)","خطأ Syntax","خطأ وقت التشغيل","خطأ في الشبكة",0,"أخطر نوع لأنه صامت."],["القسمة على صفر في كود شغال بتعمل…","خطأ وقت التشغيل (Runtime error)","خطأ Syntax","مفيش مشكلة","نتيجة صفر",0,"بيظهر وقت التنفيذ."],["الـ Debugging معناه…","تتبع الكود خطوة بخطوة لاكتشاف الخطأ وتصحيحه","كتابة كود جديد","حذف الكود","تجميل الكود",0,"اختبار وتتبع."],["لو حلقة while ما بتوقفش، السبب غالبًا…","إن المتغير اللي في الشرط ما بيتغيرش جواها","إن الكود طويل","إن فيه دالة","إن فيه مصفوفة",0,"حلقة لا نهائية."]]},{"t":"التفكير البرمجي","q":[["ترتيب حل أي مشكلة برمجيًا…","المدخلات ثم المعالجة ثم المخرجات","المخرجات ثم المدخلات","المعالجة بس","مفيش ترتيب",0,"Input → Process → Output."],["الـ Pseudocode هو…","وصف الخطوات بلغة قريبة من البرمجة لكن مش لغة فعلية","كود جاهز للتنفيذ","ملف نصي عادي","بروتوكول",0,"خطوات منطقية قبل الكتابة."],["لحل مشكلة كبيرة، الأفضل…","تقسيمها لمشاكل صغيرة (خطوات)","حلها مرة واحدة","تجاهلها","نسخ كود جاهز",0,"Decomposition."],["الخوارزمية لازم تكون…","واضحة ومحددة وبتنتهي بعد عدد خطوات","غامضة","بلا نهاية","مرتبطة بلغة معينة",0,"خطوات محددة ونهائية."],["اختبار البرنامج بقيم مختلفة (زي صفر وسالب وأكبر قيمة) اسمه…","اختبار الحالات الحدية (Edge cases)","تصميم","ترميز","ضغط",0,"الحالات اللي بتكسر البرامج."]]}]}],"names":{"ادم":"audio/names/name-01.wav","اية":"audio/names/name-02.wav","احمد":"audio/names/name-03.wav","اسماء":"audio/names/name-04.wav","امير":"audio/names/name-05.wav","ابراهيم":"audio/names/name-06.wav","اسلام":"audio/names/name-07.wav","ايمان":"audio/names/name-08.wav","بسمة":"audio/names/name-09.wav","بيشوي":"audio/names/name-10.wav","تامر":"audio/names/name-11.wav","تقي":"audio/names/name-12.wav","جميلة":"audio/names/name-13.wav","جني":"audio/names/name-14.wav","جودي":"audio/names/name-15.wav","حبيبة":"audio/names/name-16.wav","حسن":"audio/names/name-17.wav","حسين":"audio/names/name-18.wav","خالد":"audio/names/name-19.wav","دينا":"audio/names/name-20.wav","رنا":"audio/names/name-21.wav","روان":"audio/names/name-22.wav","رودينا":"audio/names/name-23.wav","زياد":"audio/names/name-24.wav","سارة":"audio/names/name-25.wav","سلمي":"audio/names/name-26.wav","سيف":"audio/names/name-27.wav","شادي":"audio/names/name-28.wav","شهد":"audio/names/name-29.wav","طارق":"audio/names/name-30.wav","عبدالرحمن":"audio/names/name-31.wav","عبدالله":"audio/names/name-32.wav","علي":"audio/names/name-33.wav","عمر":"audio/names/name-34.wav","فاطمة":"audio/names/name-35.wav","فرح":"audio/names/name-36.wav","كريم":"audio/names/name-37.wav","كيرلس":"audio/names/name-38.wav","ليلي":"audio/names/name-39.wav","لينا":"audio/names/name-40.wav","ماركو":"audio/names/name-41.wav","مازن":"audio/names/name-42.wav","محمد":"audio/names/name-43.wav","محمود":"audio/names/name-44.wav","مروان":"audio/names/name-45.wav","مريم":"audio/names/name-46.wav","مصطفي":"audio/names/name-47.wav","ملك":"audio/names/name-48.wav","مليكة":"audio/names/name-49.wav","مي":"audio/names/name-50.wav","مينا":"audio/names/name-51.wav","نادين":"audio/names/name-52.wav","ندي":"audio/names/name-53.wav","نور":"audio/names/name-54.wav","هدي":"audio/names/name-55.wav","هشام":"audio/names/name-56.wav","هنا":"audio/names/name-57.wav","ياسمين":"audio/names/name-58.wav","ياسين":"audio/names/name-59.wav","يوسف":"audio/names/name-60.wav"},"other":[{"id":"eg10-2026-starter-009","subjectId":"Antarah","subject":"اللغة العربية: أبو الفوارس عنترة","term":null,"curriculumPlacement":"book-confirmed-term-split-unverified","optionalVariant":false,"unit":"أبو الفوارس عنترة","lesson":"الشخصيات","prompt":"ما صلة عبلة بعنترة في القصة؟","options":["أخته","ابنة عمه","عمته","ابنة أخيه"],"answerIndex":1,"explanation":"أبو عبلة، مالك، هو أخو شداد، والد عنترة.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Arabic_language_STORY_Sec1_Tr1.pdf","locator":"PDF 5"}},{"id":"eg10-2026-starter-010","subjectId":"English1","subject":"الإنجليزية (لغة أولى)","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"Egypt’s Heritage","lesson":"Past Simple and Past Continuous","prompt":"While we ___ the museum, the lights went out.","options":["were visiting","visit","visited","have visited"],"answerIndex":0,"explanation":"Were visiting describes the action already in progress when the lights went out.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/English_1sec_t1.pdf","locator":"ص 5، الوحدة 1"}},{"id":"eg10-2026-starter-011","subjectId":"English1","subject":"الإنجليزية (لغة أولى)","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"Hands Help, Hearts Care","lesson":"Modal verbs","prompt":"Which phrase gives a strong prohibition: You ___ enter this room; it is staff-only.","options":["should","do not have to","could","mustn’t"],"answerIndex":3,"explanation":"Mustn’t means it is not allowed. Do not have to means it is not necessary.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/English_1sec_t1.pdf","locator":"ص 30"}},{"id":"eg10-2026-starter-012","subjectId":"English1","subject":"الإنجليزية (لغة أولى)","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"Truth Vs. Lies","lesson":"Conditionals","prompt":"If I find the original source, I ___ it with you.","options":["shared","am sharing it yesterday","will share","would have shared"],"answerIndex":2,"explanation":"Use if + present simple, then will + base verb for this possible future result.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/English_1sec_t1.pdf","locator":"ص 42"}},{"id":"eg10-2026-starter-013","subjectId":"English1","subject":"الإنجليزية (لغة أولى)","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"Save and Shine","lesson":"Verb patterns","prompt":"The class decided ___ paper by printing fewer worksheets.","options":["to save","saving","saved","save"],"answerIndex":0,"explanation":"Decide is followed by a to-infinitive: decide to save.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/English_1sec_t1.pdf","locator":"ص 6، الوحدة 4"}},{"id":"eg10-2026-starter-014","subjectId":"English1","subject":"الإنجليزية (لغة أولى)","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"Using Technology at Schools","lesson":"Countable and uncountable nouns","prompt":"Which phrase is correct?","options":["an information","three informations","much information","many information"],"answerIndex":2,"explanation":"Information is uncountable. Use much information, or count pieces of information.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/English_1sec_t1.pdf","locator":"ص 75"}},{"id":"eg10-2026-starter-015","subjectId":"English1","subject":"الإنجليزية (لغة أولى)","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"Job Hunting","lesson":"Articles","prompt":"Mona waited ___ hour before her interview.","options":["an","a","many","some"],"answerIndex":0,"explanation":"Hour begins with a vowel sound because the h is silent.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/English_1sec_t1.pdf","locator":"ص 86"}},{"id":"eg10-2026-starter-016","subjectId":"English1","subject":"الإنجليزية (لغة أولى)","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"Job Hunting","lesson":"Writing a CV","prompt":"Where should you list a degree on a CV?","options":["Hobbies","References","Education","Contact information"],"answerIndex":2,"explanation":"The education section shows academic qualifications such as a degree.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/English_1sec_t1.pdf","locator":"ص 89"}},{"id":"eg10-2026-starter-017","subjectId":"English1","subject":"الإنجليزية (لغة أولى)","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"The Old Man and the Sea","lesson":"Characters","prompt":"Which character is the old fisherman?","options":["The marlin","Santiago","Manolin","Ernest Hemingway"],"answerIndex":1,"explanation":"Santiago is the fisherman; Manolin is the boy who cares about him.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/English_1sec_t1.pdf","locator":"PDF 109–115"}},{"id":"eg10-2026-starter-037","subjectId":"History","subject":"التاريخ","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"مدخل لدراسة حضارة مصر والعالم القديم","lesson":"مصادر دراسة الحضارات","prompt":"أي مما يأتي مصدر أولي لدراسة عصر فرعوني؟","options":["نقش كُتب في ذلك العصر","مقال معاصر يلخّص العصر","فيلم حديث عنه","كتاب دراسي حديث"],"answerIndex":0,"explanation":"النقش دليل من زمن الدراسة نفسه، أما التفسير اللاحق فيُعد مصدرًا ثانويًا.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/History_Sec1_Tr1.pdf","locator":"ص 8–11"}},{"id":"eg10-2026-starter-038","subjectId":"History","subject":"التاريخ","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"مدخل لدراسة حضارة مصر والعالم القديم","lesson":"عوامل قيام الحضارات","prompt":"كيف ساعد النيل على قيام الحضارة المصرية القديمة؟","options":["ألغى الحاجة إلى التعاون","أتاح الماء والزراعة والاستقرار","جعل الزراعة مستحيلة","منع تنقل الناس والبضائع"],"answerIndex":1,"explanation":"الماء والأرض القابلة للزراعة دعما الاستقرار وتطور القرى، وكان النهر طريقًا للتنقل.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/History_Sec1_Tr1.pdf","locator":"ص 12–15"}},{"id":"eg10-2026-starter-039","subjectId":"History","subject":"التاريخ","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"حضارة مصر القديمة","lesson":"الحياة الاقتصادية","prompt":"أي نشاط يمثّل التجارة الخارجية؟","options":["تبادل سلع مع بلد آخر","تخزين الحبوب في البيت","بيع الفلاح محصوله في قريته","صناعة أوانٍ للاستخدام الشخصي"],"answerIndex":0,"explanation":"التجارة الخارجية تتجاوز حدود البلاد، بخلاف التبادل داخلها.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/History_Sec1_Tr1.pdf","locator":"ص 25–33"}},{"id":"eg10-2026-starter-040","subjectId":"History","subject":"التاريخ","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"حضارة مصر القديمة","lesson":"الحياة الدينية","prompt":"أي ممارسة ارتبطت باعتقاد المصري القديم بالبعث والخلود؟","options":["منع كل شعائر الدفن","التحنيط","ترك الجسد بلا عناية","إلغاء المقابر"],"answerIndex":1,"explanation":"حفظ الجسد بالتحنيط ارتبط بالتصور الديني لحياة بعد الموت.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/History_Sec1_Tr1.pdf","locator":"ص 51–54"}},{"id":"eg10-2026-starter-041","subjectId":"History","subject":"التاريخ","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"حضارة مصر القديمة","lesson":"الحياة الثقافية والفكرية","prompt":"ماذا تُسمى الكتابة المصرية القديمة التي تظهر رموزها على المعابد؟","options":["الفينيقية","اللاتينية","الهيروغليفية","المسمارية"],"answerIndex":2,"explanation":"الهيروغليفية من الكتابات المصرية القديمة واستُخدمت في النقوش الرسمية والدينية.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/History_Sec1_Tr1.pdf","locator":"ص 55–67"}},{"id":"eg10-2026-starter-042","subjectId":"History","subject":"التاريخ","term":null,"curriculumPlacement":"candidate-term-2","optionalVariant":false,"unit":"حضارة العراق القديم وفينيقيا","lesson":"حضارة بلاد العراق القديم","prompt":"بماذا يرتبط اسم حمورابي في الدرس؟","options":["بتوحيد مصر القديمة","ببناء أهرام الجيزة","بوضع مجموعة قوانين","بتأسيس الإسكندرية"],"answerIndex":2,"explanation":"يمثّل حمورابي جانب التنظيم القانوني والحكم في حضارة بابل القديمة.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/History_Sec1_Tr1.pdf","locator":"ص 68–75"}},{"id":"eg10-2026-starter-043","subjectId":"History","subject":"التاريخ","term":null,"curriculumPlacement":"candidate-term-2","optionalVariant":false,"unit":"حضارة اليونان والرومان","lesson":"مصر تحت حكم الرومان","prompt":"ما السلعة التي يذكر الدرس أن مصر أمدّت بها روما لإطعام سكانها؟","options":["الكاكاو","الشاي","البن","القمح"],"answerIndex":3,"explanation":"يتناول الكتاب أهمية موقع مصر وإمدادها روما بالقمح.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/History_Sec1_Tr1.pdf","locator":"ص 114–115"}},{"id":"eg10-2026-starter-044","subjectId":"Philosophy","subject":"الفلسفة والمنطق","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"الفلسفة","lesson":"التفكير الإنساني","prompt":"أي تصرف مثال على التفكير الناقد؟","options":["قبول إشاعة لأنها منتشرة","مقارنة الأدلة قبل قبول ادعاء","تكرار كلام صديق دون فحصه","رفض كل رأي مختلف دون سماعه"],"answerIndex":1,"explanation":"التفكير الناقد يختبر الأسباب والأدلة قبل قبول الحكم.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Philosophy_and_Logic_Tr1_1sec.pdf","locator":"ص 1–20"}},{"id":"eg10-2026-starter-045","subjectId":"Philosophy","subject":"الفلسفة والمنطق","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"الفلسفة","lesson":"طبيعة الموقف الفلسفي","prompt":"أي سؤال يصلح مثالًا على سؤال فلسفي؟","options":["متى يبدأ الدرس اليوم؟","ما رقم الصفحة؟","ما الذي يجعل قرارًا ما عادلًا؟","كم دقيقة في الساعة؟"],"answerIndex":2,"explanation":"السؤال الفلسفي يطلب فحص مفهوم العدالة وتبرير الإجابة، لا استرجاع رقم فقط.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Philosophy_and_Logic_Tr1_1sec.pdf","locator":"ص 21–46"}},{"id":"eg10-2026-starter-046","subjectId":"Philosophy","subject":"الفلسفة والمنطق","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"المنطق","lesson":"مبادئ المنطق: الحدود والقضايا","prompt":"في «الذهب معدن»، ما موضوع القضية؟","options":["الذهب","معدن","لا موضوع لها","الجملة كلها"],"answerIndex":0,"explanation":"الذهب هو ما نحكم عليه، ومعدن هو الحكم أو المحمول.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Philosophy_and_Logic_Tr1_1sec.pdf","locator":"PDF 60 و69"}},{"id":"eg10-2026-starter-047","subjectId":"Philosophy","subject":"الفلسفة والمنطق","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"المنطق","lesson":"مبادئ المنطق: الكم والكيف","prompt":"كيف نصنف «بعض الأشجار لا تثمر»؟","options":["جزئية موجبة","كلية سالبة","كلية موجبة","جزئية سالبة"],"answerIndex":3,"explanation":"«بعض» تحدد الكم الجزئي، و«لا تثمر» تحدد الكيف السالب.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Philosophy_and_Logic_Tr1_1sec.pdf","locator":"PDF 74–80"}},{"id":"eg10-2026-starter-048","subjectId":"Philosophy","subject":"الفلسفة والمنطق","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"المنطق","lesson":"الاستدلال","prompt":"من كم مقدمة ينتقل الاستدلال المباشر إلى نتيجة، وفق الدرس؟","options":["ثلاث مقدمات","مقدمتين دائمًا","لا يحتاج إلى مقدمة","مقدمة واحدة"],"answerIndex":3,"explanation":"الاستدلال المباشر ينتقل من قضية واحدة إلى ما يلزم عنها، بخلاف القياس.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Philosophy_and_Logic_Tr1_1sec.pdf","locator":"PDF 89–95"}},{"id":"eg10-2026-starter-049","subjectId":"Philosophy","subject":"الفلسفة والمنطق","term":1,"curriculumPlacement":"verified-term","optionalVariant":false,"unit":"المنطق","lesson":"الاستدلال غير المباشر: القياس","prompt":"كل الثدييات تتنفس. كل الحيتان ثدييات. ما النتيجة اللازمة؟","options":["بعض الحيتان لا يتنفس","كل ما يتنفس حوت","كل الثدييات حيتان","كل الحيتان تتنفس"],"answerIndex":3,"explanation":"بما أن الحيتان ضمن الثدييات، وما ثبت لكل الثدييات يثبت لها أيضًا.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Philosophy_and_Logic_Tr1_1sec.pdf","locator":"ص 81–نهاية الوحدة"}},{"id":"eg10-2026-starter-050","subjectId":"Islamic","subject":"التربية الدينية الإسلامية","term":1,"curriculumPlacement":"verified-term","optionalVariant":true,"unit":"إيمان وإحسان","lesson":"الإيمان بالله الواحد الأحد","prompt":"ما معنى الوحدانية في هذا الدرس؟","options":["أن الله واحد لا شريك له","أن الإيمان لا علاقة له بالاعتقاد","أن التوحيد يعني النظافة فقط","أن هناك عدة آلهة"],"answerIndex":0,"explanation":"يوضح الدرس أن الوحدانية تعني نفي الشريك عن الله.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/deen_islamy_1sec_t1_t2.pdf","locator":"ص 6–10"}},{"id":"eg10-2026-starter-051","subjectId":"Islamic","subject":"التربية الدينية الإسلامية","term":2,"curriculumPlacement":"verified-term","optionalVariant":true,"unit":"الدين المعاملة","lesson":"البيوع في الإسلام","prompt":"إذا أخفى البائع عيبًا يعرفه في البضاعة عن المشتري، فما السلوك المخالف الذي يمثله؟","options":["التدليس","الأمانة","الصدق","الشفافية"],"answerIndex":0,"explanation":"التدليس إخفاء ما يؤثر في قرار المشتري. يركز الدرس على الصدق في البيع.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/deen_islamy_1sec_t1_t2.pdf","locator":"PDF 70"}},{"id":"eg10-2026-starter-052","subjectId":"Christian","subject":"التربية الدينية المسيحية","term":1,"curriculumPlacement":"verified-term","optionalVariant":true,"unit":"العقيدة","lesson":"الله واحد مثلث الأقانيم","prompt":"بحسب درس العقيدة المسيحية، ما أسماء الأقانيم الثلاثة؟","options":["متى ومرقس ولوقا","الآب والابن والروح القدس","إبراهيم وإسحاق ويعقوب","مريم ومرقس وبولس"],"answerIndex":1,"explanation":"يدرس الكتاب الأقانيم الثلاثة في إطار عقيدة إله واحد.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Christian_1sec_t1.pdf","locator":"ص 2–9"}},{"id":"eg10-2026-starter-053","subjectId":"Christian","subject":"التربية الدينية المسيحية","term":2,"curriculumPlacement":"verified-term","optionalVariant":true,"unit":"تاريخ الكنيسة","lesson":"مارمرقس وانتشار المسيحية في مصر","prompt":"أي شخصية يتناولها درس انتشار المسيحية في مصر في بداية هذه الوحدة؟","options":["مارمرقس","أثناسيوس الرسولي","حمورابي","بولس وحده"],"answerIndex":0,"explanation":"الدرس الأول في وحدة تاريخ الكنيسة يتناول حياة مارمرقس وأعماله وانتشار المسيحية في مصر.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Christian_1sec_t1.pdf","locator":"PDF 90–95"}},{"id":"eg10-2026-starter-054","subjectId":"French1","subject":"الفرنسية (لغة أولى)","term":null,"curriculumPlacement":"book-confirmed-term-split-unverified","optionalVariant":true,"unit":"Voyager autrement","lesson":"Imparfait et passé composé","prompt":"Hier, il pleuvait quand nous ___ à la gare.","options":["arriverons","sommes arrivés","sont arrivés","arrivons"],"answerIndex":1,"explanation":"L’imparfait décrit le temps qu’il faisait; le passé composé indique l’action précise.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Premiere_langue_francaise_Sec1_Tr1.pdf.pdf","locator":"PDF 14"}},{"id":"eg10-2026-starter-055","subjectId":"French2","subject":"الفرنسية (لغة ثانية)","term":null,"curriculumPlacement":"book-confirmed-term-split-unverified","optionalVariant":true,"unit":"Le Club de ma classe","lesson":"Se présenter","prompt":"Quelle phrase signifie «اسمي نور» ?","options":["Elle s’appelle Nour.","Je m’appelle Nour.","Tu habites à Louxor.","J’ai treize ans."],"answerIndex":1,"explanation":"Je m’appelle sert à dire son nom. Elle s’appelle sert à parler d’une autre personne.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Une_deuxieme_langue_francaise_Sec1_Tr1.pdf","locator":"ص 6–19"}},{"id":"eg10-2026-starter-056","subjectId":"French2","subject":"الفرنسية (لغة ثانية)","term":null,"curriculumPlacement":"book-confirmed-term-split-unverified","optionalVariant":true,"unit":"Le Club des artistes","lesson":"La négation","prompt":"Quelle est la forme négative de « J’aime le dessin » ?","options":["J’aime ne pas le dessin.","J’aime le pas dessin.","Je n’aime pas le dessin.","Je ne dessine aime."],"answerIndex":2,"explanation":"On place n’ devant aime et pas après le verbe.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Une_deuxieme_langue_francaise_Sec1_Tr1.pdf","locator":"ص 20–35"}},{"id":"eg10-2026-starter-057","subjectId":"German2","subject":"الألمانية (لغة ثانية)","term":null,"curriculumPlacement":"book-confirmed-term-split-unverified","optionalVariant":true,"unit":"Guten Tag. Mein Name ist ...","lesson":"Sich vorstellen","prompt":"Was passt? Ich komme ___ Ägypten.","options":["aus","auf","zu","in"],"answerIndex":0,"explanation":"Aus gibt hier das Herkunftsland an: Ich komme aus Ägypten.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Deutschl_anguage_Sec1_Tr1.pdf","locator":"ص 8–15"}},{"id":"eg10-2026-starter-058","subjectId":"German2","subject":"الألمانية (لغة ثانية)","term":null,"curriculumPlacement":"book-confirmed-term-split-unverified","optionalVariant":true,"unit":"Familie und Freunde","lesson":"Possessivartikel","prompt":"Das ist ___ Schwester.","options":["meine","mir","mich","mein"],"answerIndex":0,"explanation":"Schwester ist feminin. Der Possessivartikel lautet hier meine.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Deutschl_anguage_Sec1_Tr1.pdf","locator":"ص 20–25"}},{"id":"eg10-2026-starter-059","subjectId":"Italian2","subject":"الإيطالية (لغة ثانية)","term":null,"curriculumPlacement":"book-confirmed-term-split-unverified","optionalVariant":true,"unit":"Il ragazzo o la ragazza?","lesson":"Articolo determinativo","prompt":"Quale articolo completa « ___ ragazza »?","options":["il","lo","i","la"],"answerIndex":3,"explanation":"Ragazza è un nome femminile singolare: la ragazza.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Italiano_language_Sec1_Tr1.pdf","locator":"ص 13–18"}},{"id":"eg10-2026-starter-060","subjectId":"English2","subject":"الإنجليزية (لغة ثانية)","term":1,"curriculumPlacement":"verified-term","optionalVariant":true,"unit":"Back to School","lesson":"Verb to be","prompt":"Complete the sentence: They ___ new students.","options":["is","are","be","am"],"answerIndex":1,"explanation":"Use are with they.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/English_second_language_secondary1.pdf","locator":"ص 5–18"}},{"id":"eg10-2026-starter-061","subjectId":"English2","subject":"الإنجليزية (لغة ثانية)","term":1,"curriculumPlacement":"verified-term","optionalVariant":true,"unit":"Daily Routine and Healthy Life","lesson":"Present Simple","prompt":"Omar ___ breakfast at seven every day.","options":["have","having","is have","has"],"answerIndex":3,"explanation":"Use the present simple for routines. The third-person singular of have is has.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/English_second_language_secondary1.pdf","locator":"ص 19–32"}},{"id":"eg10-2026-starter-062","subjectId":"Spanish2","subject":"الإسبانية (لغة ثانية)","term":null,"curriculumPlacement":"book-confirmed-term-split-unverified","optionalVariant":true,"unit":"¡Hola!","lesson":"Presentarse","prompt":"Completa: Hola, ___ Sara.","options":["soy","son","eres","es"],"answerIndex":0,"explanation":"Con el sujeto yo, el presente de ser es soy.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Espanol_language_Sec1_Tr1.pdf","locator":"ص 10–22"}},{"id":"eg10-2026-starter-063","subjectId":"Spanish2","subject":"الإسبانية (لغة ثانية)","term":null,"curriculumPlacement":"book-confirmed-term-split-unverified","optionalVariant":true,"unit":"Mi escuela","lesson":"Gustos","prompt":"¿Qué frase significa «أحب الرياضيات»?","options":["Me gustan las matemáticas.","Me gustan el recreo.","Me gusta las matemáticas.","Yo gustas las matemáticas."],"answerIndex":0,"explanation":"Con las matemáticas, un sujeto plural, corresponde gustan.","citation":{"url":"https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/StudentBook/Espanol_language_Sec1_Tr1.pdf","locator":"ص 45–58"}}]};
+const KEY='nasr.sec1.v1';
+const defaults=()=>({name:'',gender:'girl',xp:0,streak:0,lastDay:'',lessons:{},boards:[],sound:true,last:'',openRegistered:false,openToken:'',openQueue:{}});
+let S=Object.assign(defaults(),(function(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})());
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mono=t=>{const math=[];let s=String(t).replace(/[−+\-±(\[]*[A-Za-z0-9π√][A-Za-z0-9+\-−±×÷=^()\[\]{}.,:\/%°′″²³√π ]*/g,m=>{const core=m.replace(/[ .,:]+$/,'');if(!/\d/.test(core)&&!/[²³°′″√π±×÷=]/.test(core))return m;math.push(core);return '\u0001'+(math.length-1)+'\u0001'+m.slice(core.length)});s=s.split(/([A-Za-z][A-Za-z0-9+#._\/]*[A-Za-z0-9+#_])/g).map((x,i)=>i%2?'<bdi class="m">'+esc(x)+'</bdi>':esc(x)).join('');return s.replace(/\u0001(\d+)\u0001/g,(_,i)=>'<bdi class="mx">'+esc(math[+i])+'</bdi>')};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dateKey=(d=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d); const today=()=>dateKey();
+
+let openUnitId=1;
+const filesFor={'s-welcome':'welcome.js','s-home':'home.js','s-unit':'level_1.js','s-quiz':'quiz.js','s-done':'results.js','s-game':'reward.js','s-board':'scores.log','s-set':'settings.json'};
+function syncShell(id){const home=id==='s-home';const n=String(openUnitId).padStart(2,'0');$('#tabHome').classList.toggle('active',home);$('#tabHome').disabled=id==='s-welcome';$('#tabActive').hidden=home;$('#fileTab').textContent=id==='s-unit'?`level_${openUnitId}.js`:id==='s-quiz'?$('#qFile').textContent:filesFor[id];const current=id==='s-home'?allUnits.find(u=>!S.lessons['lv'+u.n])?.n||13:openUnitId;$('#fileLevel').textContent='LV '+String(current).padStart(2,'0');$('#fileXP').textContent=(S.xp||0)+' XP';}
+$('#tabHome').onclick=()=>{const id=$('.screen.on').id;if(id==='s-quiz'){$('#quitBtn').click();return}if(id==='s-game'){stopGame()}if(id!=='s-welcome')show('s-home');};
+function show(id){if(id!=='s-quiz')clearGrip();syncShell(id);parts=[];if(raf){cancelAnimationFrame(raf);raf=null}ctx.clearRect(0,0,cf.width,cf.height);if(id==='s-home'){if(!S.openRegistered){id='s-welcome';syncShell(id)}else{renderHome();renderTracks();syncProgress()}};$$('.screen').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on');window.scrollTo(0,0)}
+function applyTheme(g){document.body.className='theme-'+(g==='boy'?'boy':'girl');$('#hMascot').innerHTML=mascot('idle',g);$$('.choice').forEach(b=>{b.querySelector('.em').innerHTML=mascot('still',b.dataset.g);b.classList.toggle('sel',b.dataset.g===g&&(!!S.name||!!pickedGender));b.setAttribute('aria-pressed',b.classList.contains('sel'));});}
+
+let backTo='s-home';
+$$('[data-back]').forEach(b=>b.onclick=()=>show(backTo));
+
+/* sound */
+let AC=null;
+function beep(freq,dur,type){ if(!S.sound)return; try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.value=.06;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);o.stop(AC.currentTime+dur);}catch(e){} }
+const sOk=()=>{beep(660,.12);setTimeout(()=>beep(880,.14),90)};
+const sBad=()=>beep(180,.2,'triangle');
+
+/* confetti */
+const cf=$('#cf'),ctx=cf.getContext('2d');
+let parts=[],raf=null;
+function resize(){cf.width=innerWidth;cf.height=innerHeight}
+addEventListener('resize',resize);resize();
+function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<(n||40);i++)parts.push({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*.35,vx:(Math.random()-.5)*7,vy:Math.random()*-7-2,c:getComputedStyle(document.body).getPropertyValue('--accent'),r:Math.random()*6+3,a:1});
+ if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){ctx.clearRect(0,0,cf.width,cf.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.a-=.008;ctx.globalAlpha=Math.max(p.a,0);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r*1.6)});parts=parts.filter(p=>p.a>0);if(parts.length)raf=requestAnimationFrame(tick);else{raf=null;ctx.clearRect(0,0,cf.width,cf.height)}}
+
+/* ---------- welcome ---------- */
+let pickedGender=S.name?S.gender:'';
+$$('#s-welcome .choice').forEach(b=>b.onclick=()=>{pickedGender=b.dataset.g;$$('#s-welcome .choice').forEach(x=>x.classList.toggle('sel',x===b));applyTheme(pickedGender)});
+const OPEN_CFG=Object.freeze({"url":"https://hdljgmzfmavvsmvomhfc.supabase.co","key":"sb_publishable_GjWLsty4KEpr2l_qnVz6mg_aA0lAO6X"});
+let registrationBusy=false, syncing=false;
+function reportStatus(target,text){const el=$(target);el.textContent=text;el.hidden=!text;}
+const secureToken=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function openCall(action,body){const r=await fetch(OPEN_CFG.url+'/rest/v1/rpc/nasr_open_'+action,{method:'POST',headers:{apikey:OPEN_CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});const data=await r.json();if(!r.ok)throw Error(data?.message||'request_failed');return data;}
+async function pushGender(g){try{if(!/^[a-f0-9]{64}$/.test(S.openToken||''))return;await openCall('set_gender',{p_token:S.openToken,p_gender:g||''})}catch(e){}}
+function markProgress(n,done=false){if(!S.openRegistered||!Number.isInteger(n)||n<1||n>13)return;S.openQueue??={};S.openQueue[n]=!!S.openQueue[n]||done;save();syncProgress();}
+async function syncProgress(){if(!S.openRegistered||syncing||!Object.keys(S.openQueue||{}).length)return;syncing=true;
+ try{for(const [unit,done] of Object.entries(S.openQueue)){await openCall('progress',{p_token:S.openToken,p_unit:+unit,p_completed:done});if(S.openQueue[unit]===done)delete S.openQueue[unit];save();}reportStatus('#progressStatus','');}
+ catch(e){if(e.message==='registration_required'){S.openRegistered=false;save();show('s-welcome');reportStatus('#enrollStatus','محتاج تأكّد تسجيل اسمك تاني قبل ما تكمّل.');}
+ else{reportStatus('#progressStatus','التقدم محفوظ على الجهاز. هيتبعت لما الاتصال يرجع.');}}
+ finally{syncing=false}}
+window.addEventListener('online',syncProgress);window.addEventListener('pageshow',syncProgress);
+$('#startBtn').onclick=async()=>{
+ if(registrationBusy)return;const n=$('#nameIn').value.trim();
+ if(!n){$('#nameIn').focus();$('#nameIn').style.borderColor='var(--bad)';return}
+ if(!pickedGender){$('#s-welcome .choice').focus();$('#pickHelp').hidden=false;return}
+ registrationBusy=true;$('#startBtn').disabled=true;reportStatus('#enrollStatus','جاري تسجيل الاسم…');
+ try{if(!/^[a-f0-9]{64}$/.test(S.openToken||''))S.openToken=secureToken();save();await openCall('register',{p_token:S.openToken,p_name:n});
+  S.openRegistered=true;S.name=n;S.gender=pickedGender;save();applyTheme(S.gender);pushGender(S.gender);reportStatus('#enrollStatus','');show('s-home');greet();syncProgress();
+ }catch(e){reportStatus('#enrollStatus',e.message==='invalid_student_name'?'اكتب اسم صحيح.':e.message==='registration_limit'?'التسجيل متاح لعدد محدود. جرّب بعد شوية.':'التسجيل محتاج إنترنت. جرّب تاني.');}
+ finally{registrationBusy=false;$('#startBtn').disabled=false;}
+};
+
+/* ---------- home ---------- */
+const allUnits=DATA.units, tracks=DATA.tracks;
+function levelOf(xp){return Math.floor(xp/100)+1}
+function lessonKey(u,i){return 'u'+u+'-'+i}
+function unitStats(u){
+  let done=0,stars=0,total=0;
+  u.lessons.forEach((l,i)=>{total++;const r=S.lessons[lessonKey(u.n,i)];if(r){done++;stars+=r.stars}});
+  return {done,total,stars,pct:total?Math.round(done/total*100):0};
+}
+function totalProgress(){
+ const done=allUnits.filter(u=>S.lessons['lv'+u.n]).length;
+ return {done,total:allUnits.length,pct:Math.round(done/allUnits.length*100)};
+}
+function renderHome(){paintPhoto();
+  applyTheme(S.gender);
+  $('#hHello').textContent='أهلاً '+(S.name||'');
+  $('#hLevel').textContent='سنتر نصر / أولى ثانوي';
+  $('#hXp').textContent=S.xp+' نقطة';
+  $('#hStreak').textContent='السلسلة: '+S.streak+' يوم';
+  const p=totalProgress();
+  $('#hPct').textContent=p.pct+'%';
+  $('#hBar').style.width=p.pct+'%';
+
+  const cw=$('#continueWrap');
+  const next=allUnits.find(u=>!S.lessons['lv'+u.n]);
+  cw.innerHTML=next?`<button class="btn" id="continueLevel" style="margin-top:14px">${next.n===1?'ابدأ':'كمّل'} المستوى ${next.n} · ${esc(next.title)}</button>`:'';
+  if(next){const b=$('#continueLevel');b.classList.add('run');b.innerHTML='<code>▶ RUN LEVEL '+String(next.n).padStart(2,'0')+'</code><span>'+esc(next.title)+'</span>';b.onclick=()=>openUnit(next.n);}
+  renderUnits();
+}
+let unitPage=0;
+function renderUnits(){
+ const next=allUnits.find(u=>!S.lessons['lv'+u.n])?.n||13;
+ const batch=allUnits.slice(unitPage*4,unitPage*4+4);
+ $('#unitsList').innerHTML='<div class="git-graph" dir="ltr">'+batch.map(u=>{
+  const r=S.lessons['lv'+u.n], unlocked=u.n<=next, status=r?'مكتمل':unlocked?'جاهز للعب':'مقفول';
+  const display=r?Math.round(r.best*100)+'%':unlocked?'READY':'LOCKED';
+  return `<div class="git-entry ${r?'done':unlocked?'live':'locked'}"><span class="git-point" aria-hidden="true"></span><button class="utile snippet" data-u="${u.n}" ${unlocked?'':'disabled'} aria-label="المستوى ${u.n}: ${esc(u.title)}، ${status}"><span class="snippet-id" aria-hidden="true"><span class="syn-key">const</span> <span class="syn-fn">unit${u.n}</span> = {</span><span class="snippet-state" dir="ltr">${display}</span><span class="snippet-comment" dir="ltr"><span>// </span><bdi dir="rtl">${esc(u.title)}</bdi></span><span class="snippet-end" aria-hidden="true">};</span></button></div>`;
+ }).join('')+'</div><div class="row page-nav"><button class="btn ghost sm" id="prevUnits" '+(unitPage===0?'disabled':'')+'>السابق</button><span class="grow small center" dir="ltr">'+(unitPage+1)+' / '+Math.ceil(allUnits.length/4)+'</span><button class="btn ghost sm" id="nextUnits" '+(unitPage>=Math.ceil(allUnits.length/4)-1?'disabled':'')+'>التالي</button></div>';
+ $('#prevUnits').onclick=()=>{unitPage--;renderUnits()}; $('#nextUnits').onclick=()=>{unitPage++;renderUnits()};
+ $$('#unitsList .utile:not(:disabled)').forEach(el=>el.onclick=()=>openUnit(+el.dataset.u));
+}
+function renderTracks(){
+  $('#tracksList').innerHTML=tracks.map(t=>{
+    const st=t.lessons.filter((l,i)=>S.lessons[lessonKey(t.n,i)]).length;
+    return `<button class="unit" data-u="${t.n}">
+      <div class="unum" dir="ltr">${t.n===101?'JS':t.n===102?'C++':'&lt;/&gt;'}</div>
+      <div class="grow"><div style="font-weight:800">${t.n===102?'<bdi dir="ltr">C++</bdi>':esc(t.title)}</div>
+      <div class="small muted">${t.lessons.length} تدريبات • ${st} خلصتهم</div></div>
+      <div style="font-size:18px">›</div></button>`}).join('');
+  $$('#tracksList .unit').forEach(el=>el.onclick=()=>openUnit(+el.dataset.u));
+}
+function renderExams(){
+  $('#examList').innerHTML=`
+  <button class="unit" id="examAll"><div class="unum">📝</div><div class="grow"><div style="font-weight:800">امتحان كتاب الترم الأول</div><div class="small muted">٣٠ سؤال من كل الوحدات</div></div><div style="font-size:18px">›</div></button>
+  <button class="unit" id="unitExamPick"><div class="unum">🧪</div><div class="grow"><div style="font-weight:800">امتحان وحدة</div><div class="small muted">لحد ٢٠ سؤال من وحدة واحدة</div></div><div style="font-size:18px">›</div></button>
+  <button class="unit" id="dailyBtn"><div class="unum">📅</div><div class="grow"><div style="font-weight:800">تحدي اليوم</div><div class="small muted">جولة مختلفة كل يوم من بنك الأسئلة</div></div><div style="font-size:18px">›</div></button>`;
+  $('#examAll').onclick=startFullExam;
+  $('#unitExamPick').onclick=openUnitPicker;
+  $('#dailyBtn').onclick=startDaily;
+}
+function openUnit(n){
+  const u=[...allUnits,...tracks].find(x=>x.n===n);if(!u)return;openUnitId=n<100?n:openUnitId;
+  backTo='s-home';
+  $('#uTitle').textContent=u.title;
+  const st=unitStats(u);
+  $('#uSub').textContent=u.n<100?'المستوى '+u.n+' · مراجعة الدروس':u.n===101?'تدريب منفصل على JavaScript':'تدريب إضافي خارج المنهج';
+  $('#lessonList').innerHTML=u.lessons.map((l,i)=>{
+    const r=S.lessons[lessonKey(u.n,i)];
+    const stars=r?'★'.repeat(r.stars)+'☆'.repeat(3-r.stars):'☆☆☆';
+    return `<button class="lesson" data-i="${i}">
+      <div class="unum" style="width:34px;height:34px;border-radius:11px;font-size:13px">${i+1}</div>
+      <div class="grow"><div style="font-weight:800;font-size:15px">${esc(l.t)}</div>
+      <div class="small muted">${l.q.length} أسئلة</div></div>
+      <div class="stars">${stars}</div></button>`}).join('');
+  
+  $$('#lessonList .lesson').forEach(el=>el.onclick=()=>startLesson(u,+el.dataset.i));
+  $('#unitLevelBtn').hidden=u.n>100; $('#unitLevelBtn').onclick=()=>startUnitLevel(u.n);
+  $('#unitExamBtn').style.display=u.n>100?'none':'inline-flex';
+  $('#unitExamBtn').textContent='امتحان الوحدة ('+Math.min(20,u.lessons.flatMap(l=>l.q).length)+' سؤال)';
+  $('#unitExamBtn').onclick=()=>startUnitExam(u);
+  show('s-unit');
+}
+
+/* ---------- quiz engine ---------- */
+const MIN_ROUND=5;
+const ROUND=10;
+function poolAll(){return allUnits.flatMap(u=>u.lessons.flatMap(l=>l.q))}
+const lastSets={};
+const roundSig=a=>a.map(x=>(x&&x.id)||x[0]).slice().sort().join('\u0001');
+function drawRound(primary,extras,want,key){
+ const prev=key?lastSets[key]:null;
+ const fromPrimary=Math.min(primary.length,prev?Math.max(1,Math.ceil(want/2)):want);
+ const take=shuffle(primary).slice(0,fromPrimary);
+ const seen=new Set(take.map(x=>(x&&x.id)||x[0]));
+ const rest=[];(extras||[]).forEach(pool=>{for(const q of pool||[]){const k=(q&&q.id)||q[0];if(!seen.has(k)){seen.add(k);rest.push(q)}}});
+ const spare=shuffle(rest);
+ const out=take.concat(spare.slice(0,Math.max(0,want-take.length)));
+ if(prev&&roundSig(out)===prev&&spare.length>out.length-take.length){out[out.length-1]=spare[out.length-take.length]}
+ if(key)lastSets[key]=roundSig(out);
+ return out;
+}
+function fillRound(items,want,extras){
+ const out=items.slice(0,want),seen=new Set(out.map(x=>(x&&x.id)||x[0]));
+ if(out.length>=MIN_ROUND)return out;
+ for(const pool of (extras||[])){
+  for(const q of shuffle(pool||[])){if(out.length>=want)break;const k=(q&&q.id)||q[0];if(seen.has(k))continue;seen.add(k);out.push(q)}
+  if(out.length>=MIN_ROUND)break;
+ }
+ return out;
+}
+
+let Q=null;
+function beginQuiz(items,title,opts){
+  nextMascot();
+  stopWinAudio();
+  Q={items,idx:0,correct:0,streak:0,pts:0,title,key:opts&&opts.key||'',again:opts&&opts.again||null,subject:(opts&&opts.subject)||'',subjectLabel:(opts&&opts.subjectLabel)||'',wrong:[]};
+  Q.plan=(()=>{const n=items.length,base=Math.floor(n/4),bag=[];for(let k=0;k<4;k++)for(let c=0;c<base;c++)bag.push(k);const extra=shuffle([0,1,2,3]).slice(0,n-base*4);return shuffle(bag.concat(extra))})();
+  $('#qTitle').textContent=title;
+  $('#qFile').textContent=(opts&&opts.file)||'quiz.js';
+  renderQ();show('s-quiz');
+}
+function renderQ(){
+  const it=Q.items[Q.idx];
+  clearGrip();$('#qMascot').innerHTML=mascot();
+  $('#qCount').textContent=(Q.idx+1)+'/'+Q.items.length;
+  $('#qBar').style.width=(Q.idx/Q.items.length*100)+'%';
+  $('#qStreak').textContent='السلسلة: '+Q.streak;
+  $('#qPts').textContent='+'+Q.pts;$('#qPts').dir='ltr';
+  $('#qText').innerHTML=mono(it[0]);
+  $('#qWhy').classList.remove('on');
+  const card=$('#s-quiz .card');card.getAnimations?.().forEach(a=>a.cancel());if(!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,easing:'ease-out'});
+  $('#nextBtn').hidden=true;
+  $('#qConsole').hidden=true;$('#runBtn').hidden=false;$('#runBtn').disabled=true;$('#pickedCode').textContent='___';Q.chosen=null;Q.answered=false;
+  const keys=['A','B','C','D'];
+  const target=(Q.plan&&Q.plan[Q.idx]!=null)?Q.plan[Q.idx]:Math.floor(Math.random()*4);
+  const others=shuffle([0,1,2,3].filter(o=>o!==it[5]));
+  const order=[0,1,2,3].map(pos=>pos===target?it[5]:others.pop());
+  $('#qOpts').innerHTML=order.map((oi,pos)=>
+    `<button class="opt" data-oi="${oi}" data-code="${keys[pos]}" style="--stagger:${pos*85}ms" aria-pressed="false"><span class="line-no" aria-hidden="true">${String(pos+4).padStart(2,'0')}</span><span class="k">'${keys[pos]}'</span><span class="option-text" dir="auto">${mono(it[1+oi])}</span></button>`).join('');
+  $$('#qOpts .opt').forEach(b=>b.onclick=()=>selectAnswer(b));
+}
+function selectAnswer(b){if(Q.answered)return;Q.chosen=+b.dataset.oi;$$('#qOpts .opt').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',x===b)});$('#pickedCode').textContent="'"+b.dataset.code+"'";$('#runBtn').disabled=false;grabChoice(b);}
+$('#runBtn').onclick=()=>{if(Q.chosen!==null)answer(Q.chosen)};
+
+function answer(oi){
+  if(Q.answered)return;Q.answered=true;const it=Q.items[Q.idx], right=it[5], before=Q.pts;
+  $$('#qOpts .opt').forEach(b=>{
+    b.disabled=true;
+    if(+b.dataset.oi===right)b.classList.add('ok');
+    if(+b.dataset.oi===oi&&oi!==right)b.classList.add('bad');
+  });
+  if(oi===right){Q.correct++;Q.streak++;Q.pts+=10+Math.min(Q.streak,5)*2;playLine(Q.streak===3?'streak_1':Q.streak%2?'correct_1':'correct_2');if(Q.streak===3)confetti(12)}
+  else{Q.streak=0;(Q.wrong=Q.wrong||[]).push(Q.idx);playLine('wrong_1')}
+  const mood=oi===right?'ok':'bad';$('#qMascot').innerHTML=mascot(mood);reactGrip(mood);
+  $('#qStreak').textContent='السلسلة: '+Q.streak;
+  $('#qPts').textContent='+'+Q.pts;$('#qPts').dir='ltr';
+  $('#qConsole').hidden=false;const log=(oi===right?'&gt; correct, +'+(Q.pts-before)+' XP':'&gt; incorrect, +0 XP');
+  $('#qWhy').innerHTML='<code class="console-output '+(oi===right?'good':'error')+'">'+log+'</code><div dir="rtl"><b>'+(oi===right?'صح ✓':'الإجابة الصح: '+esc(it[1+right]))+'</b><br>'+mono(it[6]||'')+'</div>';
+  if(it[7]&&/^https:\/\//.test(it[7].url)){const link=document.createElement('a');link.href=it[7].url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='المصدر · '+it[7].locator;link.className='source-ref';$('#qWhy').append(link)}
+  $('#qWhy').classList.add('on');
+  $('#qBar').style.width=((Q.idx+1)/Q.items.length*100)+'%';
+  $('#runBtn').hidden=true;$('#nextBtn').hidden=false;
+  $('#nextBtn').lastElementChild.textContent=(Q.idx===Q.items.length-1)?'النتيجة':'السؤال التالي';
+  $('#nextBtn').focus({preventScroll:true});
+}
+$('#nextBtn').onclick=()=>{
+  if(Q.idx<Q.items.length-1){Q.idx++;renderQ()}
+  else finishQuiz();
+};
+$('#quitBtn').onclick=()=>{if(confirm('تخرج من المستوى؟ مش هتاخد نقاطه.')){show('s-home');renderHome()}};
+
+function finishQuiz(){
+  const pct=Q.correct/Q.items.length;
+  const stars=pct>=.9?3:pct>=.7?2:pct>=.5?1:0;
+  const bonus=stars===3?20:stars===2?10:0;
+  const gained=Q.pts+bonus;
+  const prevPts=S.lessons[Q.key]?.points||0; const newPoints=Math.max(0,gained-prevPts); S.xp+=newPoints;
+  if(Q.key){
+    const prev=S.lessons[Q.key];
+    S.lessons[Q.key]={stars:Math.max(stars,prev?.stars||0),best:Math.max(pct,prev?.best||0),points:Math.max(gained,prevPts)};
+  }
+  const d=today();
+  if(S.lastDay!==d){
+    const y=dateKey(new Date(Date.now()-864e5));
+    S.streak=(S.lastDay===y)?S.streak+1:1;
+    S.lastDay=d;
+  }
+  if(Q.lastRef)S.last=Q.lastRef;
+  save();recordBoard();
+  const wc=$('#winCard'),nm=(S.name||'').trim()||'بطل';
+  if(wc){
+    $('#winName').textContent='"'+nm+'"';
+    $('#winScore').textContent=Q.correct+'/'+Q.items.length;
+    $('#winStars').textContent=stars;
+    $('#winSubject').textContent=Q.subjectLabel||'مراجعة عامة';
+    $('#winTag').textContent=stars>=2?'PASSED':'DONE';
+    const ph=$('#winPhoto'),ini=$('#winInitial');
+    if(S.photo&&ph){ph.src=S.photo;ph.hidden=false;ini.hidden=true;wc.classList.remove('has-bg')}
+    else{if(ph){ph.hidden=true;ph.removeAttribute('src')}ini.hidden=false;ini.textContent=nm.slice(0,1);wc.classList.add('has-bg')}
+  }
+  const wrongs=(Q.wrong||[]).map(k=>Q.items[k]).filter(Boolean);
+  const rv=$('#winReview');
+  if(rv){
+    if(wrongs.length){
+      rv.hidden=false;
+      $('#rvHead').textContent=wrongs.length+' سؤال';
+      $('#rvList').innerHTML=wrongs.map((it,k)=>'<div class="rv-item" style="--i:'+k+'"><div class="rv-q">'+mono(it[0])+'</div><div class="rv-a">الإجابة الصح: <b>'+mono(it[1+it[5]])+'</b></div>'+(it[6]?'<div class="rv-w">'+mono(it[6])+'</div>':'')+'</div>').join('');
+    }else{rv.hidden=true;$('#rvList').innerHTML=''}
+  }
+  $('#dEmoji').innerHTML=mascot(stars>=2?'ok':'idle'); playWinSound(Q.subject);
+  $('#dTitle').textContent=pct===1?'ممتاز! كامل العلامة':stars===3?'ممتاز!':stars===2?'شغل حلو!':'خلصت المستوى';
+  $('#dStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  const finishedLevel=/^lv(\d+)$/.exec(Q.key);if(finishedLevel)markProgress(+finishedLevel[1],true);$('#rewardBtn').hidden=!finishedLevel;
+  $('#dLine').textContent='جاوبت '+Q.correct+' من '+Q.items.length+(bonus?' · مكافأة الجولة +'+bonus:'');
+  $('#dXp').textContent='+'+newPoints;$('#dXp').dir='ltr';
+  $('#dStreak').textContent=S.streak;
+  show('s-done');
+  if(stars>=2)confetti(25);
+}
+$('#homeBtn').onclick=()=>{renderHome();renderUnits();renderTracks();show('s-home')};
+$('#againBtn').onclick=()=>{if(Q&&Q.again)Q.again();else show('s-home')};
+
+/* quiz starters */
+function startLesson(u,i){
+  const l=u.lessons[i];
+  const unitRest=u.lessons.flatMap((x,k)=>k===i?[]:x.q);
+  const items=drawRound(l.q,[unitRest,poolAll()],ROUND,lessonKey(u.n,i));
+  beginQuiz(items,u.title+' — '+l.t,{subject:'programming',subjectLabel:'البرمجة',key:lessonKey(u.n,i),file:(u.n===102?'practice.cpp':u.n>100?'practice.js':'level_'+u.n+'.js'),
+    again:()=>startLesson(u,i)});
+  Q.lastRef=u.n+':'+i;
+}
+function startUnitLevel(n){
+  const u=allUnits.find(x=>x.n===n);if(!u)return;
+  markProgress(n);
+  let pool=[];u.lessons.forEach(l=>pool=pool.concat(l.q));
+  const baseline=u.lessons.map(l=>shuffle(l.q)[0]); const items=shuffle([...baseline,...shuffle(pool.filter(q=>!baseline.includes(q))).slice(0,Math.max(0,10-baseline.length))]);
+  beginQuiz(drawRound(pool,[poolAll()],ROUND,'lv'+n),'المستوى '+n+' — '+u.title,{subject:'programming',subjectLabel:'البرمجة',key:'lv'+n,again:()=>startUnitLevel(n),file:'level_'+n+'.js'});
+  Q.lastRef=u.n+':0';
+}
+function openUnitPicker(){
+  backTo='s-home';
+  $('#uTitle').textContent='امتحان وحدة';
+  $('#uSub').textContent='اختار الوحدة';
+  $('#lessonList').innerHTML=allUnits.map(u=>`<button class="lesson" data-x="${u.n}"><div class="unum" style="width:32px;height:32px;border-radius:6px;font-size:12px">${u.n}</div><div class="grow"><div style="font-weight:700;font-size:14px">${esc(u.title)}</div></div><div style="font-size:16px">›</div></button>`).join('');
+  $$('#lessonList .lesson').forEach(el=>el.onclick=()=>{const u=allUnits.find(x=>x.n==+el.dataset.x);startUnitExam(u)});
+  $('#unitLevelBtn').hidden=true; $('#unitExamBtn').style.display='none';
+  show('s-unit');
+}
+function startUnitExam(u){
+  let pool=[];u.lessons.forEach(l=>pool=pool.concat(l.q));
+  const items=drawRound(pool,[poolAll()],ROUND,'exam-u'+u.n);
+  beginQuiz(items,'امتحان: '+u.title,{subject:'programming',subjectLabel:'البرمجة',key:'exam-u'+u.n,again:()=>startUnitExam(u)});
+}
+function startFullExam(){
+  let pool=[];allUnits.forEach(u=>u.lessons.forEach(l=>pool=pool.concat(l.q)));
+  const perUnit=shuffle(allUnits.map(u=>shuffle(u.lessons.flatMap(l=>l.q))[0]).filter(Boolean));
+  const items=perUnit.slice(0,ROUND);
+  beginQuiz(drawRound(items,[pool],ROUND,'exam-all'),'امتحان كتاب الترم الأول',{key:'exam-all',again:startFullExam});
+}
+function startDaily(){
+  let pool=[];allUnits.forEach(u=>u.lessons.forEach(l=>pool=pool.concat(l.q)));
+  const seed=Number(today().replaceAll('-',''));
+  const items=[];const copy=pool.slice();
+  let s=seed;
+  for(let k=0;k<ROUND&&copy.length;k++){s=(Math.imul(s,1664525)+1013904223)>>>0;const j=s%copy.length;items.push(copy.splice(j,1)[0])}
+  beginQuiz(drawRound(items,[pool],ROUND,'daily-'+today()),'تحدي اليوم',{key:'daily-'+today(),again:startDaily});
+}
+
+/* ---------- reward mini games ---------- */
+let G=null;
+$('#rewardBtn').onclick=()=>{stopWinAudio();playLine('reward_1');startReward()};
+$('#gQuit').onclick=()=>{stopGame();$('#homeBtn').click()};
+$('#gDone').onclick=()=>{stopGame();const n=/^lv(\d+)$/.exec(Q?.key||''); if(n&&+n[1]<13){unitPage=Math.floor(+n[1]/4);openUnit(+n[1]+1)}else $('#homeBtn').click()};
+function stopGame(){if(G&&G.timer)clearInterval(G.timer);if(G&&G.timer2)clearInterval(G.timer2);if(G&&G.to)clearTimeout(G.to);G=null}
+function startReward(){
+  const n=/^lv(\d+)$/.exec(Q?.key||'');$('#gDone').textContent=n&&+n[1]<13?'المستوى التالي':'رجوع للرئيسية';
+  $('#gDone').style.display='none';
+  const kind=(Math.random()<.5)?'bugs':'memory';
+  if(kind==='bugs')bugHunt();else memoryGame();
+  show('s-game');
+}
+function bugHunt(){
+  stopGame();
+  $('#gTitle').textContent='اصطياد الأخطاء 🐞';
+  $('#gHint').textContent='دوس على كل بج بسرعة قبل ما يهرب';
+  $('#gScore').textContent='0';
+  const area=$('#gameArea');area.innerHTML='';
+  let score=0,left=15;
+  G={timer:setInterval(()=>{left--;$('#gHint').textContent='الوقت: '+left+' ثانية';if(left<=0)endBugs()},1000),timer2:null};
+  G.timer2=setInterval(()=>{
+    if(area.children.length>7)return;
+    const b=document.createElement('button');b.type='button';b.className='bug';b.setAttribute('aria-label','اصطاد الحشرة');b.textContent=Math.random()<.5?'🐞':'🐛';
+    b.style.left=(Math.random()*80+5)+'%';b.style.top=(Math.random()*78+6)+'%';
+    b.onclick=()=>{score++;$('#gScore').textContent=score;beep(880,.07);b.remove()};
+    area.appendChild(b);
+    setTimeout(()=>b.remove(),1400);
+  },520);
+  function endBugs(){
+    clearInterval(G.timer);clearInterval(G.timer2);
+    area.innerHTML='<div style="display:grid;place-items:center;height:100%;text-align:center"><div><div style="font-size:40px">🎯</div><div style="font-weight:800;font-size:20px;margin-top:6px">صطدت '+score+' بج</div><div class="small muted">مكافأة حلوة 👏</div></div></div>';
+    $('#gDone').style.display='block';confetti(30);sOk();
+  }
+}
+function memoryGame(){
+  stopGame();
+  $('#gTitle').textContent='ذاكرة الأكواد 🧠';
+  $('#gHint').textContent='لاقي كل رمز وتوأمه';
+  $('#gScore').textContent='0';
+  G={to:null};
+  const pairs=['{}','[]','()','=>','&&','//'];
+  const pick=shuffle(pairs).slice(0,4);
+  const deck=shuffle(pick.concat(pick));
+  const area=$('#gameArea');
+  area.innerHTML='<div class="memgrid" style="padding:10px">'+deck.map((c,i)=>`<button class="mem" data-i="${i}" data-c="${esc(c)}" aria-label="بطاقة ${i+1}">${esc(c)}</button>`).join('')+'</div>';
+  let open=[],matched=0,moves=0,lock=false;
+  area.querySelectorAll('.mem').forEach(b=>b.onclick=()=>{
+    if(lock||b.classList.contains('up')||b.classList.contains('done'))return;
+    b.classList.add('up');b.setAttribute('aria-label','الرمز '+b.dataset.c);open.push(b);beep(520,.06);
+    if(open.length===2){
+      moves++;
+      if(open[0].dataset.c===open[1].dataset.c){
+        open.forEach(x=>{x.classList.add('done')});open=[];matched++;$('#gScore').textContent=matched;sOk();
+        if(matched===4){confetti(25);G.to=setTimeout(()=>{
+          area.innerHTML='<div style="display:grid;place-items:center;height:100%;text-align:center"><div><div style="font-size:40px">🏅</div><div style="font-weight:800;font-size:20px;margin-top:6px">خلصتها في '+moves+' حركة</div><div class="small muted">مكافأة حلوة 👏</div></div></div>';
+          $('#gDone').style.display='block'},500)}
+      }else{
+        lock=true;const o=open;open=[];
+        setTimeout(()=>{o.forEach(x=>{x.classList.remove('up');x.setAttribute('aria-label','بطاقة '+(+x.dataset.i+1))});lock=false},700);
+      }
+    }
+  });
+}
+
+/* ---------- leaderboard ---------- */
+$('#boardBtn').onclick=()=>{
+  const list=(S.boards||[]).slice().sort((a,b)=>b.xp-a.xp).slice(0,12);
+  if(!S.boards.find(b=>b.name===S.name))list.push({name:S.name,xp:S.xp,me:true});
+  $('#boardList').innerHTML=list.length?list.map((b,i)=>{
+    const medal='★';
+    return `<div class="boardrow ${b.name===S.name?'me':''}"><div class="rank">${medal}</div>
+      <div class="grow" style="font-weight:800">${esc(b.name)}</div><div class="small muted">${b.xp} نقطة</div></div>`}).join('')
+    :'<p class="muted center">لسه محدش لعب</p>';
+  $('#boardLevels').innerHTML=allUnits.filter(u=>S.lessons['lv'+u.n]).map(u=>{const r=S.lessons['lv'+u.n];return `<div class="boardrow"><span class="rank">${u.n}</span><span class="grow">${esc(u.title)}</span><span class="small muted">${Math.round(r.best*100)}%</span></div>`}).join('')||'<p class="small muted">لسه مفيش مستوى مكتمل.</p>';
+  backTo='s-home';show('s-board');
+};
+function recordBoard(){
+  if(!S.name)return;
+  S.boards=[{name:S.name,xp:S.xp}];
+  save();
+}
+
+/* ---------- settings ---------- */
+$('#setBtn').onclick=()=>{paintPhoto();
+  $('#setName').value=S.name;
+  $$('#s-set .choice').forEach(b=>b.classList.toggle('sel',b.dataset.g===S.gender));
+  $('#soundBtn').textContent='الصوت: '+(S.sound?'مفتوح':'مقفول');
+  backTo='s-home';show('s-set');
+};
+$$('#s-set .choice').forEach(b=>b.onclick=()=>{S.gender=b.dataset.g;applyTheme(S.gender);pushGender(S.gender);$$('#s-set .choice').forEach(x=>x.classList.toggle('sel',x===b))});
+$('#soundBtn').onclick=()=>{S.sound=!S.sound;if(!S.sound){speechId++;voices.pause();voices.onended=null;if(namePlayer){namePlayer.pause();namePlayer=null}if('speechSynthesis' in window)speechSynthesis.cancel();}$('#soundBtn').textContent='الصوت: '+(S.sound?'مفتوح':'مقفول');save()};
+$('#saveSet').onclick=async()=>{if(registrationBusy)return;const n=$('#setName').value.trim();if(!n)return;
+ registrationBusy=true;$('#saveSet').disabled=true;reportStatus('#settingsStatus','');
+ const prevName=S.name,changed=n!==prevName;
+ if(changed){S.name=n;save();}
+ greet();
+ try{if(changed){await openCall('rename',{p_token:S.openToken,p_name:n});}
+ save();recordBoard();show('s-home');syncProgress();}
+ catch(e){S.name=prevName;save();reportStatus('#settingsStatus',e.message==='invalid_student_name'?'اكتب اسم صحيح.':'معرفناش نحدّث الاسم. جرّب تاني مع اتصال بالإنترنت.');}
+ finally{registrationBusy=false;$('#saveSet').disabled=false;}};
+function shrinkPhoto(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const side=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,256,256);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.7))};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('bad_image'))};im.src=u})}
+function paintPhoto(){const a=$('#hPhoto'),c=$('#photoClear');if(!a)return;if(S.photo){a.src=S.photo;a.hidden=false}else{a.hidden=true;a.removeAttribute('src')}if(c)c.hidden=!S.photo}
+async function pushPhoto(v){try{await openCall('set_photo',{p_token:S.openToken,p_photo:v||''})}catch(e){}}
+if($('#photoBtn')){$('#photoBtn').onclick=()=>$('#photoIn').click();
+ $('#photoIn').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
+  try{const data=await shrinkPhoto(f);const prev=S.photo;S.photo=data;try{save()}catch(err){S.photo=prev;throw Error('storage_full')}paintPhoto();await pushPhoto(data)}
+  catch(err){alert(err.message==='storage_full'?'مساحة الجهاز اتملت. امسح شوية حاجات وجرّب تاني.':'مش قادر أستخدم الصورة دي. جرّب صورة تانية.')}};
+ $('#photoClear').onclick=async()=>{S.photo='';save();paintPhoto();await pushPhoto('')};}
+$('#resetBtn').onclick=()=>{if(confirm('تمسح التقدم من الجهاز؟ ده مش هيمسح تسجيلك أو التقدم اللي المدرّس استلمه.')){const {name,gender,sound,openRegistered,openToken,openQueue}=S;S={...defaults(),name,gender,sound,openRegistered,openToken,openQueue};save();recordBoard();show('s-home');syncProgress();}};
+
+const voiceFiles={"audio/greet_boy.mp3":"voices-00.js","audio/greet_girl.mp3":"voices-00.js","audio/correct_1.mp3":"voices-00.js","audio/correct_2.mp3":"voices-00.js","audio/done_1.mp3":"voices-01.js","audio/reward_1.mp3":"voices-01.js","audio/streak_1.mp3":"voices-01.js","audio/wrong_1.mp3":"voices-01.js","audio/names/name-01.wav":"voices-02.js","audio/names/name-02.wav":"voices-02.js","audio/names/name-03.wav":"voices-02.js","audio/names/name-04.wav":"voices-03.js","audio/names/name-05.wav":"voices-03.js","audio/names/name-06.wav":"voices-03.js","audio/names/name-07.wav":"voices-04.js","audio/names/name-08.wav":"voices-04.js","audio/names/name-09.wav":"voices-04.js","audio/names/name-10.wav":"voices-05.js","audio/names/name-11.wav":"voices-05.js","audio/names/name-12.wav":"voices-05.js","audio/names/name-13.wav":"voices-06.js","audio/names/name-14.wav":"voices-06.js","audio/names/name-15.wav":"voices-06.js","audio/names/name-16.wav":"voices-07.js","audio/names/name-17.wav":"voices-07.js","audio/names/name-18.wav":"voices-07.js","audio/names/name-19.wav":"voices-08.js","audio/names/name-20.wav":"voices-08.js","audio/names/name-21.wav":"voices-08.js","audio/names/name-22.wav":"voices-09.js","audio/names/name-23.wav":"voices-09.js","audio/names/name-24.wav":"voices-09.js","audio/names/name-25.wav":"voices-10.js","audio/names/name-26.wav":"voices-10.js","audio/names/name-27.wav":"voices-10.js","audio/names/name-28.wav":"voices-11.js","audio/names/name-29.wav":"voices-11.js","audio/names/name-30.wav":"voices-11.js","audio/names/name-31.wav":"voices-12.js","audio/names/name-32.wav":"voices-12.js","audio/names/name-33.wav":"voices-13.js","audio/names/name-34.wav":"voices-13.js","audio/names/name-35.wav":"voices-13.js","audio/names/name-36.wav":"voices-14.js","audio/names/name-37.wav":"voices-14.js","audio/names/name-38.wav":"voices-14.js","audio/names/name-39.wav":"voices-15.js","audio/names/name-40.wav":"voices-15.js","audio/names/name-41.wav":"voices-15.js","audio/names/name-42.wav":"voices-16.js","audio/names/name-43.wav":"voices-16.js","audio/names/name-44.wav":"voices-17.js","audio/names/name-45.wav":"voices-17.js","audio/names/name-46.wav":"voices-17.js","audio/names/name-47.wav":"voices-18.js","audio/names/name-48.wav":"voices-18.js","audio/names/name-49.wav":"voices-18.js","audio/names/name-50.wav":"voices-19.js","audio/names/name-51.wav":"voices-19.js","audio/names/name-52.wav":"voices-19.js","audio/names/name-53.wav":"voices-20.js","audio/names/name-54.wav":"voices-20.js","audio/names/name-55.wav":"voices-20.js","audio/names/name-56.wav":"voices-21.js","audio/names/name-57.wav":"voices-21.js","audio/names/name-58.wav":"voices-21.js","audio/names/name-59.wav":"voices-22.js","audio/names/name-60.wav":"voices-22.js"};
+const audioFiles=new Map(), audioURLs=new Map();
+const voices=new Audio();
+let namePlayer=null, speechId=0;
+const nameClips=Object.freeze(DATA.names);
+function fetchVoiceFile(path){
+ if(!audioFiles.has(path))audioFiles.set(path,new Promise(resolve=>{
+  const node=document.createElement('script');node.src=path;
+  let timer=setTimeout(()=>{node.remove();resolve(false)},4500);
+  node.onload=()=>{clearTimeout(timer);resolve(true)};
+  node.onerror=()=>{clearTimeout(timer);resolve(false)};
+  document.head.append(node);
+ }));return audioFiles.get(path);
+}
+async function audioURL(key){
+ if(audioURLs.has(key))return audioURLs.get(key);
+ const p=(async()=>{
+  const file=voiceFiles[key];if(!file||!await fetchVoiceFile(file))return '';
+  const parts=globalThis.NASR_AUDIO?.[key];if(!parts||!('DecompressionStream' in window))return '';
+  try{const zipped=Uint8Array.from(atob(parts.join('')),c=>c.charCodeAt(0));
+  const data=await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  return URL.createObjectURL(new Blob([data],{type:key.endsWith('.wav')?'audio/wav':'audio/mpeg'}));}catch(e){return '';}
+ })();audioURLs.set(key,p);return p;
+}
+function playLine(key,after){
+ if(!S.sound)return;
+ const id=++speechId;voices.pause();voices.onended=null;if(namePlayer){namePlayer.pause();namePlayer=null;}
+ const andThen=()=>{if(id===speechId&&S.sound&&after)after(id)};
+ audioURL('audio/'+key+'.mp3').then(src=>{
+  if(id!==speechId||!S.sound)return;
+  if(!src){andThen();return}
+  voices.src=src; voices.onended=andThen;voices.play().catch(andThen);
+ });
+}
+let nameSongs=new Map(), nameVariants=new Map(), songPacks=[];
+let winTracks={}, winCongrats='', winToken=0, winTagPlayer=null;
+const songPackLoads=new Map(), songURLs=new Map();
+function loadSongPack(i){
+ if(!songPackLoads.has(i))songPackLoads.set(i,new Promise(res=>{
+  const n=document.createElement('script');n.src=songPacks[i]||('audio/name_songs/pack_'+String(i).padStart(2,'0')+'.js');
+  n.onload=()=>res(true);n.onerror=()=>res(false);document.head.append(n);
+  setTimeout(()=>res(!!globalThis.NASR_SONGS?.[i]),5000);
+ }));return songPackLoads.get(i);
+}
+function songURL(key,v){
+ const id=key+'|'+v;if(songURLs.has(id))return songURLs.get(id);
+ const p=(async()=>{
+  const loc=(nameSongs.get(key)||{})[v];if(!loc)return '';
+  const pi=loc[0],slot=loc[1];if(!await loadSongPack(pi))return '';
+  const parts=globalThis.NASR_SONGS?.[pi];if(!parts||!parts[slot])return '';
+  try{const bin=Uint8Array.from(atob(parts[slot]),c=>c.charCodeAt(0));
+   return URL.createObjectURL(new Blob([bin],{type:'audio/mpeg'}));}catch(e){return '';}
+ })();songURLs.set(id,p);return p;
+}
+function loadNameSongs(){fetch('audio/name_songs/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+ const m=new Map(),vm=new Map();
+ for(const raw of ((j&&j.names)||[])){
+  const k=String(raw).normalize('NFC');
+  const sv=(j.songs&&(j.songs[raw]||j.songs[k]))||{};
+  m.set(k,sv);
+  const vs=(j.variants&&(j.variants[raw]||j.variants[k]))||Object.keys(sv);
+  vm.set(k,(vs.length?vs:['1']).map(String).sort());
+ }
+ nameSongs=m;nameVariants=vm;songPacks=(j&&Array.isArray(j.packs))?j.packs:[];songURLs.clear();
+}).catch(()=>{})}
+function loadWinTracks(){
+ fetch('audio/win_tracks/config.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+  winTracks=(j&&j.subjects&&typeof j.subjects==='object')?j.subjects:{};
+  winCongrats=(j&&typeof j.congrats==='string')?j.congrats:'';
+  const warm=[winCongrats];
+  for(const k in winTracks){const t=winTracks[k];if(!t||typeof t!=='object')continue;
+   if(typeof t.file==='string'&&t.file)warm.push(t.file);
+   if(typeof t.tag==='string'&&t.tag)warm.push(t.tag);}
+  for(const u of warm){if(!u)continue;try{const a=new Audio();a.preload='auto';a.src=u}catch(e){}}
+ }).catch(()=>{winTracks={};winCongrats=''})
+}
+function winTrack(subject){const t=subject?winTracks[subject]:null;return (t&&typeof t==='object')?t:null}
+function stopWinAudio(){winToken++;if(winTagPlayer){try{winTagPlayer.pause()}catch(e){}winTagPlayer=null}}
+function playWinQueue(urls,token){
+ if(!S.sound||token!==winToken)return;
+ const url=urls.shift();
+ if(!url)return;
+ try{
+  const a=new Audio(url);winTagPlayer=a;
+  const step=()=>{if(winTagPlayer===a)winTagPlayer=null;if(token===winToken)playWinQueue(urls,token)};
+  a.onended=step;a.onerror=step;
+  a.play().catch(step);
+ }catch(e){}
+}
+function nameKey(n){const first=String(n||'').trim().match(/^(?:عبد\s+(?:الرحمن|الله)|\S+)/)?.[0]||'';return first.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s]/g,'').replace(/[آأإ]/g,'ا').replace(/ى/g,'ي')}
+function songOrder(key){
+ const all=nameVariants.get(key)||Object.keys(nameSongs.get(key)||{});let last=null;
+ try{last=localStorage.getItem('nsong:'+key)}catch(e){}
+ if(!all.length)return [];
+ const pool=all.length>1?all.filter(v=>v!==last):all;
+ const first=pool[Math.floor(Math.random()*pool.length)]||all[0];
+ return [first].concat(all.filter(v=>v!==first));
+}
+function playWinSound(subject){
+ if(!S.sound)return;
+ const tr=winTrack(subject)||{};
+ const tag=typeof tr.tag==='string'?tr.tag:'';
+ const full=typeof tr.file==='string'?tr.file:'';
+ stopWinAudio();const token=winToken;
+ if(namePlayer){namePlayer.pause();namePlayer=null}
+ voices.pause();voices.onended=null;
+ const got=(Q&&typeof Q.correct==='number')?Q.correct:0;
+ const track=(full&&got>6)?full:'';
+ if(track){playWinQueue([track,winCongrats].filter(Boolean),token);return}
+ const rest=[tag,winCongrats].filter(Boolean);
+ const key=nameKey(S.name),have=key?nameSongs.get(key):null;
+ if(key&&have&&Object.keys(have).length){
+  const order=songOrder(key);
+  const tryNext=async()=>{
+   const v=order.shift();
+   if(v===undefined){if(token===winToken)playLine('done_1',()=>playWinQueue(rest,token));return}
+   const url=await songURL(key,v);
+   if(token!==winToken)return;
+   if(!url)return tryNext();
+   voices.src=url;
+   voices.onended=()=>playWinQueue(rest,token);
+   voices.play().then(()=>{try{localStorage.setItem('nsong:'+key,v)}catch(e){}}).catch(()=>{if(token===winToken)tryNext()});
+  };
+  tryNext();
+  return;
+ }
+ playLine('done_1',()=>playWinQueue(rest,token));
+}
+
+function greet(){
+ const first=S.name.trim().match(/^(?:عبد\s+(?:الرحمن|الله)|\S+)/)?.[0]||S.name;
+ const name=first.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s]/g,'').replace(/[آأإ]/g,'ا').replace(/ى/g,'ي');
+ const path=Object.hasOwn(nameClips,name)?nameClips[name]:null;
+ const recorded=path?audioURL(path):Promise.resolve('');
+ playLine(S.gender==='girl'?'greet_girl':'greet_boy',async id=>{
+  const clip=await recorded;if(id!==speechId||!S.sound)return;
+  if(clip){voices.onended=null;voices.src=clip;try{await voices.play();return}catch(e){}}
+  // With no recorded name, the general greeting has already played.
+ });
+}
+let gripTarget=null, gripFlight=null;
+const motionOK=()=>typeof Element.prototype.animate==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function clearGrip(){if(gripFlight){gripFlight.cancel();gripFlight=null}gripTarget=null;const g=$('#optionGrip');g.hidden=true;g.replaceChildren();}
+function dockPoint(button){const r=button.getBoundingClientRect();return {x:Math.max(5,r.left-9),y:r.top+r.height*.50-30};}
+function gripMarkup(mood){const g=$('#optionGrip');g.innerHTML=mascot(mood)+'<i class="grip-pinch"></i>';g.classList.toggle('soft-fail',mood==='bad');}
+function grabChoice(button){
+ const g=$('#optionGrip'),prev=g.hidden?$('#qMascot').getBoundingClientRect():g.getBoundingClientRect();
+ if(gripFlight){gripFlight.cancel();gripFlight=null}gripTarget=button;gripMarkup('still');g.hidden=false;
+ const p=dockPoint(button);g.style.left=p.x+'px';g.style.top=p.y+'px';
+ if(!motionOK())return;
+ const dx=prev.left-p.x,dy=prev.top-p.y;
+ const a=g.animate([{transform:`translate(${dx}px, ${dy}px) scale(.88) rotate(-9deg)`},{offset:.62,transform:`translate(${dx*.37-12}px, ${dy*.2-12}px) scale(1.04) rotate(5deg)`},{offset:.87,transform:'translate(4px, -4px) scale(1.03) rotate(-5deg)'},{transform:'none'}],{duration:490,easing:'cubic-bezier(.21,.73,.2,1)'});
+ gripFlight=a;a.finished.then(()=>{if(a!==gripFlight)return;gripFlight=null;if(gripTarget===button&&button.isConnected){button.animate([{transform:'translateX(0)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:235,easing:'ease-out'});}}).catch(()=>{});
+}
+function redock(){if(!gripTarget?.isConnected||gripFlight)return;const g=$('#optionGrip'),p=dockPoint(gripTarget),r=gripTarget.getBoundingClientRect();g.hidden=r.bottom<82||r.top>innerHeight-30;g.style.left=p.x+'px';g.style.top=p.y+'px';}
+window.addEventListener('scroll',redock,{passive:true});window.addEventListener('resize',redock,{passive:true});
+function reactGrip(mood){if(!gripTarget)return;gripMarkup(mood);redock();}
+const cast={girl:['ear','cloud','star'],boy:['visor','round','pilot']};
+function mascotChoice(g,last){const options=cast[g].filter(x=>x!==last);return options[Math.floor(Math.random()*options.length)]}
+let lastCast={};try{lastCast=JSON.parse(localStorage.getItem(KEY+'.cast')||'{}')||{}}catch(e){}
+const variants={girl:mascotChoice('girl',lastCast.girl),boy:mascotChoice('boy',lastCast.boy)};
+function rememberCast(){try{localStorage.setItem(KEY+'.cast',JSON.stringify(variants))}catch(e){}}
+rememberCast();
+function nextMascot(){const g=S.gender==='boy'?'boy':'girl';variants[g]=mascotChoice(g,variants[g]);rememberCast();}
+function mascot(mood='idle',g=S.gender){
+ const alien=g!=='boy',kind=variants[alien?'girl':'boy'];
+ const drawings={
+ ear:'<path d="M32 45C14 43 5 29 10 15c11 0 22 13 27 21m40 9c18-2 27-16 22-30-11 0-22 13-27 21" fill="#788fb3" stroke="#364662" stroke-width="3"/><path d="M14 22c8 2 14 10 18 19M95 22c-8 2-14 10-18 19" stroke="#d29aad" stroke-width="4" stroke-linecap="round"/><rect x="25" y="31" width="60" height="51" rx="24" fill="#9dbad4"/><circle cx="35" cy="61" r="4" fill="#d29aad"/><circle cx="75" cy="61" r="4" fill="#d29aad"/>',
+ cloud:'<path d="M27 71c-15 0-20-22-6-29-1-12 13-22 24-17 6-13 25-11 30 1 14-2 25 10 21 22 8 13-1 25-12 29-15 9-45 10-57-6Z" fill="#b7aad5" stroke="#716788" stroke-width="2"/><path d="M35 35q5-5 11-4m11-8q7-2 12 2" stroke="#dcd2ed" fill="none" stroke-linecap="round" stroke-width="3"/><circle cx="34" cy="62" r="4" fill="#d59eac"/><circle cx="76" cy="62" r="4" fill="#d59eac"/>',
+ star:'<path d="M53 13q3-7 7 0l9 16 17 2q9 1 4 8L79 53l4 20q2 8-6 6l-19-7-19 9q-8 3-7-6l1-20-16-11q-7-6 2-8l19-5Z" fill="#cfbd9f" stroke="#82735e" stroke-width="2"/><path d="M56 19l-7 14" stroke="#ebe0c8" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="60" r="4" fill="#d89ca1"/><circle cx="75" cy="60" r="4" fill="#d89ca1"/>',
+ visor:'<path d="M55 31V14" stroke="#86b8ab" stroke-width="4"/><circle cx="55" cy="13" r="5" fill="#aed1bf"/><rect x="16" y="46" width="12" height="19" rx="4" fill="#628d89"/><rect x="82" y="46" width="12" height="19" rx="4" fill="#628d89"/><rect x="24" y="29" width="62" height="53" rx="14" fill="#84b6ab"/><rect x="32" y="40" width="46" height="32" rx="8" fill="#213239"/>',
+ round:'<path d="M41 30 34 16m35 14 8-14" stroke="#8faaba" stroke-width="3"/><circle cx="33" cy="15" r="4" fill="#afa7ce"/><circle cx="78" cy="15" r="4" fill="#afa7ce"/><ellipse cx="55" cy="53" rx="36" ry="29" fill="#96a9b9"/><rect x="30" y="40" width="50" height="31" rx="15" fill="#273646"/><circle cx="19" cy="55" r="7" fill="#6c869a"/><circle cx="91" cy="55" r="7" fill="#6c869a"/>',
+ pilot:'<path d="M31 31 42 20h26l11 11 12 15v21L78 81H32L19 66V46Z" fill="#9ea899" stroke="#677763" stroke-width="2"/><path d="M32 50l6-12h34l6 12v15l-8 8H40l-8-8Z" fill="#29352d"/><path d="M44 29h22" stroke="#d2be91" stroke-width="4" stroke-linecap="round"/><path d="M14 55h7m69 0h7" stroke="#8c9988" stroke-width="5" stroke-linecap="round"/>'
+ };
+ const shell=drawings[kind];
+ const eye=alien?'#263345':'#dbf1e7';
+ const eyeShapes=mood==='ok'?`<path d="M39 53q5-7 10 0m12 0q5-7 10 0" fill="none" stroke="${eye}" stroke-width="3" stroke-linecap="round"/>`:`<ellipse cx="44" cy="53" rx="${alien?5:3}" ry="${mood==='bad'?3:6}" fill="${eye}"/><ellipse cx="66" cy="53" rx="${alien?5:3}" ry="${mood==='bad'?3:6}" fill="${eye}"/>`;
+ const mouth=mood==='bad'?`<path d="M50 65q5-3 10 0" stroke="${eye}" fill="none" stroke-width="2" stroke-linecap="round"/>`:`<path d="M48 62q7 10 14 0Z" fill="${eye}"/>`+(alien&&mood==='ok'?'<path d="M53 65h6v4q-3 5-6 0Z" fill="#e99cb4"/>':'');
+ const hand={ear:'#9dbad4',cloud:'#b7aad5',star:'#cfbd9f',visor:'#84b6ab',round:'#96a9b9',pilot:'#9ea899'}[kind];
+ const arm=`<g class="mhand" fill="none" stroke="${hand}" stroke-width="5" stroke-linecap="round"><path d="M77 77q12-1 15-13m0 0-1-6m1 6 4-5"/></g>`;
+ return `<svg class="mascot-svg ${mood}" data-character="${kind}" aria-hidden="true" viewBox="0 0 110 94"><ellipse cx="54" cy="89" rx="28" ry="3" fill="currentColor" opacity=".10"/><g class="character">${shell}${arm}<g class="eyes">${eyeShapes}</g>${mouth}</g></svg>`;
+}
+function groupBy(rows,key){const m=Object.create(null);for(const q of rows)(m[key(q)]??=[]).push(q);return m}
+DATA.batches=[];
+let batchesLoaded=false;
+function loadBatches(){
+ if(batchesLoaded)return;batchesLoaded=true;
+ fetch('data/batches.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>Promise.all(((m&&m.batches)||[]).map(f=>fetch(f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)))).then(list=>{
+  DATA.batches=list.filter(Boolean).map(b=>b.questions||b).filter(Array.isArray);
+  if(DATA.batches.length)renderSubjects();
+ }).catch(()=>{});
+}
+function renderSubjects(){
+ const box=$('#subjectsList');
+ const termLabel={t1:'الترم الأول',t2:'الترم التاني',candidate:'الترم التاني محتمل',unknown:'الترم مش متأكد'};
+ const allRows=(()=>{const extra=(DATA.batches||[]).flat();const covered=new Set(extra.map(r=>r.subjectId));return DATA.other.filter(r=>!covered.has(r.subjectId)).concat(extra)})();
+ const subjects=Object.entries(groupBy(allRows,q=>q.subjectId));
+ const small=new Map();
+ const toQuiz=rows=>rows.map(q=>[q.prompt,...q.options,q.answerIndex,q.explanation,q.citation]);
+ const qbutton=(label,items,extras)=>{const b=document.createElement('button');b.className='lesson';b.textContent=label+' · '+items.length+' سؤال';b.onclick=()=>{
+  const run=()=>{const want=ROUND;const round=drawRound(toQuiz(items),(extras||[]).map(toQuiz),want,'starter:'+items[0].id+':'+items.length);beginQuiz(round,label,{subject:items[0].subjectId,subjectLabel:items[0].subject||'',key:'starter:'+items[0].id+':'+items.length,again:run,file:'practice.quiz'});};run();
+ };return b};
+ const details=(label,host)=>{const d=document.createElement('details'),t=document.createElement('summary');t.textContent=label;d.append(t);host.append(d);return d};
+ box.replaceChildren();const elective=details('مسارات اختيارية: اللغات والدين',box);const uncertain=details('محتوى خارج مراجعة الترم الأول المؤكدة',box);
+ for(const [id,rows] of subjects){
+  const terms=groupBy(rows,q=>q.curriculumPlacement==='verified-term'?'t'+q.term:q.curriculumPlacement==='candidate-term-2'?'candidate':'unknown');
+  for(const [term,qs] of Object.entries(terms)){
+   const parent=rows[0].optionalVariant?elective:term==='t1'?box:uncertain;
+   if(qs.length<MIN_ROUND){const arr=small.get(parent)||[];arr.push(...qs);small.set(parent,arr);continue;}
+   const sub=details(rows[0].subject+' · '+termLabel[term],parent);
+   sub.append(qbutton('مراجعة متنوعة',qs,[allRows]));
+   for(const [unit,us] of Object.entries(groupBy(qs,q=>q.unit))){
+    if(us.length<MIN_ROUND)continue;
+    const ud=details(unit||'تدريب',sub);ud.append(qbutton('أسئلة الوحدة',us,[qs]));
+    for(const [lesson,ls] of Object.entries(groupBy(us,q=>q.lesson))){if(ls.length>=MIN_ROUND)ud.append(qbutton(lesson||'أسئلة الدرس',ls,[us,qs]));}
+   }
+  }
+ }
+ for(const [parent,rows] of small){
+  if(!rows.length)continue;
+  const sub=details('مراجعة قصيرة: '+[...new Set(rows.map(r=>r.subject))].join(' · '),parent);
+  sub.append(qbutton('مراجعة',rows,[allRows]));
+ }
+}
+
+/* ---------- install (PWA) ---------- */
+let a2hsEvent=null;
+const standalone=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function hideInstallBtn(){const b=$('#installBtn');if(b)b.hidden=true}
+function wireInstall(){
+ const btn=$('#installBtn'),hint=$('#a2hsHint');
+ if(standalone()){hideInstallBtn();if(hint)hint.hidden=true;return}
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();a2hsEvent=e;if(btn&&!standalone())btn.hidden=false});
+ window.addEventListener('appinstalled',()=>{a2hsEvent=null;hideInstallBtn();if(hint)hint.hidden=true});
+ if(btn)btn.onclick=async()=>{
+  if(!a2hsEvent)return;
+  a2hsEvent.prompt();
+  try{await a2hsEvent.userChoice}catch(e){}
+  a2hsEvent=null;hideInstallBtn();
+ };
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let off=false;try{off=localStorage.getItem('a2hs-off')==='1'}catch(e){}
+ if(ios&&hint&&!off){
+  $('#a2hsText').innerHTML='ثبّت اللعبة على موبايلك: من سفاري اضغط <b>مشاركة</b> ثم <b>إضافة إلى الشاشة الرئيسية</b>.';
+  hint.hidden=false;
+ }
+ const close=$('#a2hsClose');
+ if(close)close.onclick=()=>{if(hint)hint.hidden=true;try{localStorage.setItem('a2hs-off','1')}catch(e){}};
+}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+ window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
+
+/* ---------- boot ---------- */
+(function boot(){
+  if(S.sound){for(const key of ['greet_boy','greet_girl','correct_1','correct_2','wrong_1','streak_1','done_1','reward_1'])audioURL('audio/'+key+'.mp3');}
+  $('#welcomeCharacters').innerHTML=mascot('idle','boy')+mascot('idle','girl');
+  applyTheme(S.gender);
+  if(S.name){$('#nameIn').value=S.name;$$('#s-welcome .choice').forEach(b=>b.classList.toggle('sel',b.dataset.g===S.gender));}
+  renderHome();renderTracks();renderExams();renderSubjects();loadBatches();loadNameSongs();loadWinTracks();
+  wireInstall();
+  if(S.name&&S.openRegistered&&/^[a-f0-9]{64}$/.test(S.openToken)){show('s-home');syncProgress()}else{syncShell('s-welcome');if(S.name)reportStatus('#enrollStatus','أكّد تسجيل اسمك مرة واحدة قبل ما تكمّل.');}
+  recordBoard();
+
+  /* ---------- teacher content blocks ---------- */
+  async function loadContent(){try{
+    const r=await fetch(OPEN_CFG.url+'/rest/v1/rpc/nasr_content',{method:'POST',headers:{apikey:OPEN_CFG.key,'Content-Type':'application/json'},body:'{}',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
+    if(!r.ok)return;const rows=await r.json();if(!Array.isArray(rows)||!rows.length)return;
+    const blocks=rows.filter(x=>x&&x.is_active!==false);
+    const photo=blocks.find(x=>x.kind==='photo'&&x.url);
+    const texts=blocks.filter(x=>x.kind==='text'&&x.body);
+    const img=document.getElementById('aboutPhoto'),copy=document.getElementById('aboutCopy'),wrap=document.getElementById('aboutBlock');
+    if(!img||!copy||!wrap)return;
+    if(photo)img.src=photo.url;
+    if(texts.length){
+      const label=copy.querySelector('.about-label'),name=copy.querySelector('.about-name');
+      const frag=document.createDocumentFragment();
+      if(label)frag.append(label);if(name)frag.append(name);
+      for(const t of texts){const p=document.createElement('p');p.className='about-text';p.textContent=t.body;frag.append(p)}
+      copy.replaceChildren(frag);
+    }
+  }catch(e){}}
+  loadContent();
+
+})();
+</script>
+</body>
+</html>
+

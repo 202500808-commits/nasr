@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "howTo": "Each subject key is the subjectId the game already uses, plus 'programming' for the programming book and its JavaScript / C++ / general-code tracks. 'file' replaces the whole win audio for that subject: put an mp3 in this folder and write its path here, e.g. audio/win_tracks/programming.mp3. 'tag' is a short sung line played straight after the student's name song, e.g. audio/win_tracks/tag_math.mp3. An empty string means not set yet, and that subject keeps the normal name song. Changing one subject's win audio is this file only, no code change.",
+  "default": { "mode": "name_song" },
+  "subjects": {
+    "Math": { "tag": "audio/win_tracks/tag_math.mp3" },
+    "History": { "tag": "audio/win_tracks/tag_history.mp3" },
+    "Arabic": { "tag": "audio/win_tracks/tag_arabic.mp3" },
+    "Antarah": { "tag": "audio/win_tracks/tag_arabic.mp3" },
+    "programming": { "file": "" },
+    "English1": { "file": "" },
+    "Science": { "file": "" },
+    "Philosophy": { "file": "" },
+    "Islamic": { "file": "" },
+    "Christian": { "file": "" },
+    "French1": { "file": "" },
+    "French2": { "file": "" },
+    "German2": { "file": "" },
+    "English2": { "file": "" },
+    "Spanish2": { "file": "" },
+    "Italian2": { "file": "" }
+  }
+}

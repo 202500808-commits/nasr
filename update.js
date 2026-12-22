@@ -141,9 +141,9 @@
     b.id = 'homeRegBtn';
     b.className = 'home-reg';
     b.dir = 'rtl';
-    b.setAttribute('aria-label', 'افتح صفحة التسجيل - صورتك والكلمتين اللي عنك');
+    b.setAttribute('aria-label', 'افتح صفحة التسجيل - صورة المدرّس ونبذة عنه');
     b.innerHTML = '<span class="hr-ico" aria-hidden="true">\uD83D\uDDBC\uFE0F</span>' +
-      '<span class="hr-txt">صفحة التسجيل<small>صورتك والكلمتين اللي عنك</small></span>';
+      '<span class="hr-txt">صفحة التسجيل<small>صورة المدرّس ونبذة عنه</small></span>';
     b.addEventListener('click', openRegistration);
     var ctaEl = document.querySelector('.codevia-cta[data-where="home"]');
     if (ctaEl && ctaEl.parentNode) {

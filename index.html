@@ -903,12 +903,12 @@ function loadWinTracks(){
   return r.json();
  }).then(j=>{
   winTracks=(j&&j.subjects&&typeof j.subjects==='object')?j.subjects:{};
-  winNameRules=(j&&Array.isArray(j.names))?j.names.filter(n=>n&&typeof n==='object'&&typeof n.file==='string'&&n.file):[];
+  winNameRules=(j&&Array.isArray(j.names))?j.names.filter(n=>n&&typeof n==='object'&&winRuleFiles(n).length):[];
   winCongrats=(j&&typeof j.congrats==='string')?j.congrats:'';
   winFallback=(j&&typeof j.fallback==='string'&&j.fallback)?j.fallback:'audio/win_tracks/default_song.mp3';
   winConfigOk=true;
   const warm=[winCongrats,winFallback];
-  for(const n of winNameRules)warm.push(n.file);
+  for(const n of winNameRules)for(const u of winRuleFiles(n))warm.push(u);
   for(const k in winTracks){const t=winTracks[k];if(!t||typeof t!=='object')continue;
    if(typeof t.file==='string'&&t.file)warm.push(t.file);
    if(typeof t.tag==='string'&&t.tag)warm.push(t.tag);}
@@ -921,6 +921,18 @@ function loadWinTracks(){
   return false;
  });
  return winConfigLoading;
+}
+function winRuleFiles(rule){
+ if(!rule||typeof rule!=='object')return [];
+ if(Array.isArray(rule.files)){
+  const list=rule.files.filter(u=>typeof u==='string'&&u);
+  if(list.length)return list;
+ }
+ return (typeof rule.file==='string'&&rule.file)?[rule.file]:[];
+}
+function winRuleKey(rule){
+ const files=winRuleFiles(rule);
+ return (typeof rule.id==='string'&&rule.id)||(typeof rule.label==='string'&&rule.label)||files[0]||'';
 }
 function winTrack(subject){const t=subject?winTracks[subject]:null;return (t&&typeof t==='object')?t:null}
 function stopWinAudio(){winToken++;if(winTagPlayer){try{winTagPlayer.pause()}catch(e){}winTagPlayer=null}}
@@ -972,6 +984,26 @@ function progRotate(token,onExhausted){
   try{
    const a=new Audio(url);winTagPlayer=a;
    const save=()=>{try{localStorage.setItem('nprog',String(idx))}catch(e){}};
+   const good=()=>{if(winTagPlayer===a)winTagPlayer=null;save();if(token===winToken)playWinQueue([winCongrats].filter(Boolean),token)};
+   const bad=()=>{if(winTagPlayer===a)winTagPlayer=null;tryAt(k+1)};
+   a.onended=good;a.onerror=bad;
+   a.play().then(save).catch(bad);
+  }catch(e){tryAt(k+1)}
+ };
+ tryAt(0);
+}
+function ruleRotate(files,token,key,onExhausted){
+ let last=-1;try{last=parseInt(localStorage.getItem('nrule:'+key),10)}catch(e){}
+ const start=(Number.isInteger(last)&&last>=0&&last<files.length)?(last+1)%files.length:0;
+ const order=[];for(let i=0;i<files.length;i++)order.push((start+i)%files.length);
+ const tryAt=k=>{
+  if(!S.sound||token!==winToken)return;
+  if(k>=order.length){onExhausted();return}
+  const idx=order[k],url=files[idx];
+  if(!url)return tryAt(k+1);
+  try{
+   const a=new Audio(url);winTagPlayer=a;
+   const save=()=>{try{localStorage.setItem('nrule:'+key,String(idx))}catch(e){}};
    const good=()=>{if(winTagPlayer===a)winTagPlayer=null;save();if(token===winToken)playWinQueue([winCongrats].filter(Boolean),token)};
    const bad=()=>{if(winTagPlayer===a)winTagPlayer=null;tryAt(k+1)};
    a.onended=good;a.onerror=bad;
@@ -1056,7 +1088,11 @@ function playWinSound(subject){
  };
  const start=()=>{
   const rule=winNameRule();
-  if(rule){playFirst([rule.file],token,nameSong);return}
+  if(rule){
+   const files=winRuleFiles(rule);
+   if(files.length>1){ruleRotate(files,token,winRuleKey(rule),nameSong);return}
+   if(files.length){playFirst([files[0]],token,nameSong);return}
+  }
   normal();
  };
  if(!winConfigOk&&!winNameRules.length){

@@ -1,4 +1,4 @@
-const CACHE='nasr-v2';
+const CACHE='nasr-v3';
 const SHELL=['./','./index.html','./manifest.webmanifest','./img/icon-192.png','./img/icon-512.png','./img/icon-maskable-512.png','./img/teacher.jpg','./audio/win_tracks/config.json'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL).catch(()=>{})).then(()=>self.skipWaiting()));
@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{
       .catch(()=>caches.match(req).then(m=>m||caches.match('./index.html'))));
     return;
   }
-  if(/\/audio\/win_tracks\/config\.json$/.test(url.pathname)){
+  if(/\/audio\/(?:win_tracks\/config|name_songs\/index)\.json$/.test(url.pathname)){
     e.respondWith(fetch(req,{cache:'no-store'}).then(r=>{
       if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp)).catch(()=>{})}
       return r;

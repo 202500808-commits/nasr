@@ -30,7 +30,19 @@
     'border-radius:8px;padding:8px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}',
     '.nasr-preview-back:active{transform:translateY(1px)}',
     '#s-welcome.nasr-preview #nameIn,#s-welcome.nasr-preview .choice{pointer-events:none;opacity:.7}',
-    '#s-welcome.nasr-preview #pickHelp{display:none!important}'
+    '#s-welcome.nasr-preview #pickHelp{display:none!important}',
+    '.home-reg{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;',
+    'margin:10px 0 12px;padding:11px 16px;border-radius:999px;',
+    'border:1px solid color-mix(in srgb,var(--purple) 72%,#fff);',
+    'background:linear-gradient(180deg,var(--purple),color-mix(in srgb,var(--purple) 78%,#000));',
+    'color:#1b1626;font-family:inherit;font-size:14.5px;font-weight:900;cursor:pointer;text-align:right;',
+    'box-shadow:0 8px 22px color-mix(in srgb,var(--purple) 30%,transparent)}',
+    '.home-reg[hidden]{display:none}',
+    '.home-reg:active{transform:translateY(1px)}',
+    '.home-reg:focus-visible{outline:2px solid var(--purple);outline-offset:2px}',
+    '.home-reg .hr-ico{font-size:17px;line-height:1}',
+    '.home-reg .hr-txt{display:block;line-height:1.4}',
+    '.home-reg small{display:block;font-size:11px;font-weight:700;color:rgba(27,22,38,.72);margin-top:2px}'
   ].join('');
 
   var previewing = false;
@@ -110,6 +122,38 @@
       homeBtn.setAttribute('data-nasr-label', '1');
       homeBtn.textContent = '\u2302 الرئيسية';
     }
+  }
+
+  /* ---------- registration screen: visible way in from home ---------- */
+  /* The same read-only preview, reachable in one tap from the home screen so he
+     does not have to go through settings. Nothing on the device changes. */
+
+  function syncHomeReg() {
+    var b = document.getElementById('homeRegBtn');
+    if (b) b.hidden = !isRegistered();
+  }
+
+  function placeHomeRegistration() {
+    var home = document.getElementById('s-home');
+    if (!home || document.getElementById('homeRegBtn')) { syncHomeReg(); return; }
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'homeRegBtn';
+    b.className = 'home-reg';
+    b.dir = 'rtl';
+    b.setAttribute('aria-label', 'افتح صفحة التسجيل - صورتك والكلمتين اللي عنك');
+    b.innerHTML = '<span class="hr-ico" aria-hidden="true">\uD83D\uDDBC\uFE0F</span>' +
+      '<span class="hr-txt">صفحة التسجيل<small>صورتك والكلمتين اللي عنك</small></span>';
+    b.addEventListener('click', openRegistration);
+    var ctaEl = document.querySelector('.codevia-cta[data-where="home"]');
+    if (ctaEl && ctaEl.parentNode) {
+      ctaEl.insertAdjacentElement('afterend', b);
+    } else {
+      var title = home.querySelector('.home-title');
+      if (title && title.parentNode) title.insertAdjacentElement('afterend', b);
+      else home.insertBefore(b, home.firstChild);
+    }
+    syncHomeReg();
   }
 
   /* ---------- registration screen (read-only preview) ---------- */
@@ -204,7 +248,9 @@
     var orig = window.show;
     var wrapped = function (id) {
       if (previewing && id !== 's-welcome') closePreview();
-      return orig.apply(this, arguments);
+      var out = orig.apply(this, arguments);
+      try { if (id === 's-home') syncHomeReg(); } catch (e) {}
+      return out;
     };
     wrapped.__nasrWrapped = true;
     window.show = wrapped;
@@ -307,6 +353,7 @@
   function start() {
     try { addStyle(); } catch (e) {}
     try { placeLinks(); } catch (e) {}
+    try { placeHomeRegistration(); } catch (e) {}
     try { placeHomeControls(); } catch (e) {}
     try { hookShow(); } catch (e) {}
     try { wireRegistrationRoute(); } catch (e) {}

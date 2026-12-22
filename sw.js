@@ -1,4 +1,4 @@
-const CACHE='nasr-v4';
+const CACHE='nasr-v5';
 const SHELL=['./','./index.html','./update.js','./manifest.webmanifest','./img/icon-192.png','./img/icon-512.png','./img/icon-maskable-512.png','./img/teacher.jpg','./audio/win_tracks/config.json'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
@@ -7,14 +7,15 @@ self.addEventListener('activate',e=>{
  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING'){self.skipWaiting()}});
+/* network first, always fresh: a new build must win over anything cached */
+const fresh=url=>fetch(new Request(url,{cache:'no-store',credentials:'same-origin'}));
 self.addEventListener('fetch',e=>{
  const req=e.request;
  if(req.method!=='GET')return;
  const url=new URL(req.url);
  if(url.origin!==location.origin)return;
  const p=url.pathname;
- /* always try the network first for the app shell and its config, so a new build lands */
- const netFirst=()=>fetch(req,{cache:'no-store'}).then(r=>{
+ const netFirst=()=>fresh(req.url).then(r=>{
    if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp)).catch(()=>{})}
    return r;
  }).catch(()=>null);

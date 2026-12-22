@@ -1,30 +1,43 @@
-const CACHE='nasr-v3';
-const SHELL=['./','./index.html','./manifest.webmanifest','./img/icon-192.png','./img/icon-512.png','./img/icon-maskable-512.png','./img/teacher.jpg','./audio/win_tracks/config.json'];
+const CACHE='nasr-v4';
+const SHELL=['./','./index.html','./update.js','./manifest.webmanifest','./img/icon-192.png','./img/icon-512.png','./img/icon-maskable-512.png','./img/teacher.jpg','./audio/win_tracks/config.json'];
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL).catch(()=>{})).then(()=>self.skipWaiting()));
+ e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
+self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING'){self.skipWaiting()}});
 self.addEventListener('fetch',e=>{
-  const req=e.request;
-  if(req.method!=='GET')return;
-  const url=new URL(req.url);
-  if(url.origin!==location.origin)return;
-  if(req.mode==='navigate'){
-    e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp)).catch(()=>{});return r})
-      .catch(()=>caches.match(req).then(m=>m||caches.match('./index.html'))));
-    return;
-  }
-  if(/\/audio\/(?:win_tracks\/config|name_songs\/index)\.json$/.test(url.pathname)){
-    e.respondWith(fetch(req,{cache:'no-store'}).then(r=>{
-      if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp)).catch(()=>{})}
-      return r;
-    }).catch(()=>caches.match(req).then(m=>m||new Response('{}',{headers:{'Content-Type':'application/json'}}))));
-    return;
-  }
-  e.respondWith(caches.match(req).then(hit=>{
-    const net=fetch(req).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp)).catch(()=>{})}return r}).catch(()=>hit);
-    return hit||net;
-  }));
+ const req=e.request;
+ if(req.method!=='GET')return;
+ const url=new URL(req.url);
+ if(url.origin!==location.origin)return;
+ const p=url.pathname;
+ /* always try the network first for the app shell and its config, so a new build lands */
+ const netFirst=()=>fetch(req,{cache:'no-store'}).then(r=>{
+   if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp)).catch(()=>{})}
+   return r;
+ }).catch(()=>null);
+ if(req.mode==='navigate'||/\/index\.html$/.test(p)){
+  e.respondWith(netFirst()
+   .then(r=>r||caches.match(req))
+   .then(r=>r||caches.match('./index.html'))
+   .then(r=>r||new Response('<!doctype html><meta charset="utf-8"><title>سنتر نصر</title><p style="font-family:sans-serif;padding:24px;direction:rtl">افتح اللعبة مرة واحدة وانت متصل بالنت عشان تشتغل من غير نت.</p>',{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}})));
+  return;
+ }
+ if(/\/audio\/(?:win_tracks\/config|name_songs\/index)\.json$/.test(p)){
+  e.respondWith(netFirst()
+   .then(r=>r||caches.match(req))
+   .then(r=>r||new Response('{}',{headers:{'Content-Type':'application/json'}})));
+  return;
+ }
+ if(/\/update\.js$/.test(p)||/\/sw\.js$/.test(p)){
+  e.respondWith(netFirst().then(r=>r||caches.match(req)));
+  return;
+ }
+ /* images, audio and everything else: cache first, refresh in the background */
+ e.respondWith(caches.match(req).then(hit=>{
+  const net=fetch(req).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp)).catch(()=>{})}return r}).catch(()=>hit);
+  return hit||net;
+ }));
 });

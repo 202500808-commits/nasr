@@ -1,7 +1,8 @@
-/* Nasr game - start-screen Codevia link, home controls, PWA self-update.
-   Loaded from index.html with <script src=./update.js defer></script>.
+/* Nasr game - start-screen Codevia link, home controls, registration preview,
+   PWA self-update. Loaded from index.html with <script src=./update.js defer></script>.
    Touches nothing in the question bank, the audio rules, the teacher page or the
-   registration flow: it only adds elements and a service-worker update check. */
+   registration flow: it only adds elements, a read-only preview of the welcome
+   screen, and a service-worker update check. */
 (function () {
   'use strict';
 
@@ -20,8 +21,19 @@
     'background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--accent);border-radius:8px;',
     'padding:8px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}',
     '.home-pill:active{transform:translateY(1px)}',
-    '.home-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'
+    '.home-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+    '.nasr-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;',
+    'margin:0 0 14px;padding:10px 12px;border:1px dashed var(--accent);border-radius:10px;',
+    'background:color-mix(in srgb,var(--accent) 10%,var(--card));font-size:12px;line-height:1.7;color:var(--ink)}',
+    '.nasr-preview-bar b{color:var(--accent)}',
+    '.nasr-preview-back{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);',
+    'border-radius:8px;padding:8px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}',
+    '.nasr-preview-back:active{transform:translateY(1px)}',
+    '#s-welcome.nasr-preview #nameIn,#s-welcome.nasr-preview .choice{pointer-events:none;opacity:.7}',
+    '#s-welcome.nasr-preview #pickHelp{display:none!important}'
   ].join('');
+
+  var previewing = false;
 
   function addStyle() {
     if (document.getElementById('nasr-update-style')) return;
@@ -100,6 +112,152 @@
     }
   }
 
+  /* ---------- registration screen (read-only preview) ---------- */
+  /* A registered student never sees the welcome screen again, and there was no
+     way back to it from inside the installed app short of clearing site data
+     (which loses xp/lessons and re-registers under a new token). This shows the
+     same screen with everything on the device left exactly as it is: the name
+     field and the gender buttons are inert, «سجّل وابدأ» becomes a way back, and
+     no registration call is ever made. */
+
+  function studentName() {
+    try { return (typeof S !== 'undefined' && S && S.name) ? String(S.name) : ''; } catch (e) { return ''; }
+  }
+
+  function isRegistered() {
+    try {
+      return !!(S.name && S.openRegistered && /^[a-f0-9]{64}$/.test(S.openToken || ''));
+    } catch (e) { return false; }
+  }
+
+  function setPreview(on) {
+    var w = document.getElementById('s-welcome');
+    if (!w) return;
+    var start = document.getElementById('startBtn');
+    var bar = document.getElementById('nasrPreviewBar');
+    if (on) {
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'nasrPreviewBar';
+        bar.className = 'nasr-preview-bar';
+        bar.setAttribute('role', 'status');
+        w.insertBefore(bar, w.firstChild);
+      }
+      var name = studentName();
+      bar.textContent = '';
+      var txt = document.createElement('span');
+      txt.appendChild(document.createTextNode(name ? 'وضع العرض: إنت مسجل باسم ' : 'وضع العرض.'));
+      if (name) {
+        var b = document.createElement('b');
+        b.textContent = name;
+        txt.appendChild(b);
+      }
+      txt.appendChild(document.createTextNode('. تسجيلك وتقدمك محفوظين زي ما هما.'));
+      var back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'nasr-preview-back';
+      back.textContent = 'رجوع للرئيسية';
+      bar.appendChild(txt);
+      bar.appendChild(back);
+      w.classList.add('nasr-preview');
+      if (start) { start.textContent = 'رجوع للرئيسية'; start.classList.add('ghost'); }
+      var ni = document.getElementById('nameIn');
+      if (ni) { ni.value = name; ni.readOnly = true; }
+      var homeTab = document.getElementById('tabHome');
+      if (homeTab) homeTab.disabled = false;
+    } else {
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+      w.classList.remove('nasr-preview');
+      if (start) { start.textContent = 'سجّل وابدأ'; start.classList.remove('ghost'); }
+      var inp = document.getElementById('nameIn');
+      if (inp) inp.readOnly = false;
+    }
+  }
+
+  function clearHash() {
+    try {
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {}
+  }
+
+  function openRegistration() {
+    if (!isRegistered()) {
+      try { window.show('s-welcome'); } catch (e) {}
+      return;
+    }
+    previewing = true;
+    try { window.show('s-welcome'); } catch (e) {}
+    setPreview(true);
+    var homeTab = document.getElementById('tabHome');
+    if (homeTab) homeTab.disabled = false;
+  }
+
+  function closePreview() {
+    if (!previewing) return;
+    previewing = false;
+    setPreview(false);
+    clearHash();
+  }
+
+  function hookShow() {
+    if (typeof window.show !== 'function' || window.show.__nasrWrapped) return;
+    var orig = window.show;
+    var wrapped = function (id) {
+      if (previewing && id !== 's-welcome') closePreview();
+      return orig.apply(this, arguments);
+    };
+    wrapped.__nasrWrapped = true;
+    window.show = wrapped;
+  }
+
+  function wireRegistrationRoute() {
+    var setName = document.getElementById('setName');
+    if (setName && !document.getElementById('regPreviewBtn')) {
+      var card = setName.closest('.card') || setName.parentNode;
+      var sect = document.createElement('div');
+      sect.className = 'sect';
+      sect.textContent = 'صفحة التسجيل';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'regPreviewBtn';
+      btn.className = 'btn ghost sm';
+      btn.textContent = 'افتح صفحة التسجيل';
+      btn.addEventListener('click', openRegistration);
+      var hint = document.createElement('p');
+      hint.className = 'small muted';
+      hint.style.cssText = 'margin:8px 0 0;line-height:1.6';
+      hint.textContent = 'هتشوف صفحة البداية وكارت المدرّب زي أول مرة. اسمك وتقدمك مش هيتغيروا.';
+      card.appendChild(sect);
+      card.appendChild(btn);
+      card.appendChild(hint);
+    }
+
+    /* taps on the welcome screen while previewing: never start a registration */
+    document.addEventListener('click', function (e) {
+      if (!previewing) return;
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#startBtn') || t.closest('#tabHome') || t.closest('.nasr-preview-back')) {
+        e.preventDefault();
+        e.stopPropagation();
+        closePreview();
+        try { window.show('s-home'); } catch (err) {}
+        return;
+      }
+      if (t.closest('#s-welcome .choice')) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+
+    /* a link he can keep: .../nasr/#register */
+    function fromHash() {
+      if (location.hash === '#register') {
+        clearHash();
+        openRegistration();
+      }
+    }
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+  }
+
   function swUpdates() {
     if (!('serviceWorker' in navigator)) return;
     var ok = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
@@ -142,6 +300,8 @@
     try { addStyle(); } catch (e) {}
     try { placeLinks(); } catch (e) {}
     try { placeHomeControls(); } catch (e) {}
+    try { hookShow(); } catch (e) {}
+    try { wireRegistrationRoute(); } catch (e) {}
     try { swUpdates(); } catch (e) {}
   }
 

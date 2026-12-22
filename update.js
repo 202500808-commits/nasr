@@ -146,13 +146,13 @@
       var name = studentName();
       bar.textContent = '';
       var txt = document.createElement('span');
-      txt.appendChild(document.createTextNode(name ? 'وضع العرض: إنت مسجل باسم ' : 'وضع العرض.'));
+      txt.appendChild(document.createTextNode(name ? 'إنت مسجل باسم ' : 'دي صفحة التسجيل.'));
       if (name) {
         var b = document.createElement('b');
         b.textContent = name;
         txt.appendChild(b);
       }
-      txt.appendChild(document.createTextNode('. تسجيلك وتقدمك محفوظين زي ما هما.'));
+      txt.appendChild(document.createTextNode('. دي صفحة التسجيل زي أول مرة، وتسجيلك وتقدمك محفوظين.'));
       var back = document.createElement('button');
       back.type = 'button';
       back.className = 'nasr-preview-back';
@@ -227,9 +227,17 @@
       hint.className = 'small muted';
       hint.style.cssText = 'margin:8px 0 0;line-height:1.6';
       hint.textContent = 'هتشوف صفحة البداية وكارت المدرّب زي أول مرة. اسمك وتقدمك مش هيتغيروا.';
-      card.appendChild(sect);
-      card.appendChild(btn);
-      card.appendChild(hint);
+      var reset = document.getElementById('resetBtn');
+      var anchor = (reset && reset.parentNode === card) ? reset : null;
+      if (anchor) {
+        card.insertBefore(sect, anchor);
+        card.insertBefore(btn, anchor);
+        card.insertBefore(hint, anchor);
+      } else {
+        card.appendChild(sect);
+        card.appendChild(btn);
+        card.appendChild(hint);
+      }
     }
 
     /* taps on the welcome screen while previewing: never start a registration */

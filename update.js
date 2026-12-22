@@ -350,6 +350,69 @@
     });
   }
 
+  /* ---------- device type for the teacher roster ---------- */
+  /* The teacher page shows which kind of device a student registered from. This
+     sends one short label per device, once, so the roster never has to guess.
+     It touches nothing else: no name, no progress, no token, no registration. */
+
+  var DEVICE_URL = 'https://hdljgmzfmavvsmvomhfc.supabase.co';
+  var DEVICE_KEY = 'sb_publishable_GjWLsty4KEpr2l_qnVz6mg_aA0lAO6X';
+
+  function deviceLabel() {
+    try {
+      var ua = navigator.userAgent || '';
+      if (/iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPad';
+      if (/iPhone|iPod/.test(ua)) return 'iPhone';
+      if (/Android/.test(ua)) return /Mobile/.test(ua) ? 'Android' : 'Android tablet';
+      if (/Windows/.test(ua)) return 'Windows';
+      if (/Macintosh|Mac OS X/.test(ua)) return 'Mac';
+      if (/Linux|X11/.test(ua)) return 'Linux';
+    } catch (e) {}
+    return '';
+  }
+
+  var deviceBusy = false;
+  function sendDevice() {
+    if (deviceBusy || !isRegistered()) return;
+    var label = deviceLabel();
+    if (!label) return;
+    var key = 'nasrDevice.' + label;
+    try { if (localStorage.getItem(key) === '1') return; } catch (e) {}
+    var token = S.openToken;
+    if (!/^[a-f0-9]{64}$/.test(token || '')) return;
+    deviceBusy = true;
+    fetch(DEVICE_URL + '/rest/v1/rpc/nasr_open_set_device', {
+      method: 'POST', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'application/json', apikey: DEVICE_KEY },
+      body: JSON.stringify({ p_token: token, p_device: label }),
+      signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(9000) : undefined
+    }).then(function (r) {
+      if (!r.ok) throw new Error('device_failed');
+      try { localStorage.setItem(key, '1'); } catch (e) {}
+    }).catch(function () {}).then(function () { deviceBusy = false; });
+  }
+
+  function watchRegistration() {
+    var btn = document.getElementById('startBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        if (isRegistered()) { clearInterval(timer); sendDevice(); }
+        else if (tries > 12) clearInterval(timer);
+      }, 1500);
+    }, true);
+  }
+
+  function deviceStart() {
+    setTimeout(sendDevice, 2500);
+    watchRegistration();
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') sendDevice();
+    });
+  }
+
   function start() {
     try { addStyle(); } catch (e) {}
     try { placeLinks(); } catch (e) {}
@@ -357,6 +420,7 @@
     try { placeHomeControls(); } catch (e) {}
     try { hookShow(); } catch (e) {}
     try { wireRegistrationRoute(); } catch (e) {}
+    try { deviceStart(); } catch (e) {}
     try { swUpdates(); } catch (e) {}
   }
 

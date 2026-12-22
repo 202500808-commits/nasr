@@ -863,7 +863,7 @@ function playLine(key,after){
  });
 }
 let nameSongs=new Map(), nameVariants=new Map(), songPacks=[];
-let winTracks={}, winNameRules=[], winCongrats='', winToken=0, winTagPlayer=null, winConfigOk=false, winConfigLoading=null;
+let winTracks={}, winNameRules=[], winCongrats='', winFallback='', winToken=0, winTagPlayer=null, winConfigOk=false, winConfigLoading=null;
 const songPackLoads=new Map(), songURLs=new Map();
 function loadSongPack(i){
  if(!songPackLoads.has(i))songPackLoads.set(i,new Promise(res=>{
@@ -902,8 +902,9 @@ function loadWinTracks(){
   winTracks=(j&&j.subjects&&typeof j.subjects==='object')?j.subjects:{};
   winNameRules=(j&&Array.isArray(j.names))?j.names.filter(n=>n&&typeof n==='object'&&typeof n.file==='string'&&n.file):[];
   winCongrats=(j&&typeof j.congrats==='string')?j.congrats:'';
+  winFallback=(j&&typeof j.fallback==='string'&&j.fallback)?j.fallback:'audio/win_tracks/default_song.mp3';
   winConfigOk=true;
-  const warm=[winCongrats];
+  const warm=[winCongrats,winFallback];
   for(const n of winNameRules)warm.push(n.file);
   for(const k in winTracks){const t=winTracks[k];if(!t||typeof t!=='object')continue;
    if(typeof t.file==='string'&&t.file)warm.push(t.file);
@@ -1037,10 +1038,15 @@ function playWinSound(subject){
    tryNext();
    return;
   }
-  playLine('done_1',()=>playWinQueue(rest,token));
+  const noNameSong=()=>playLine('done_1',()=>playWinQueue(rest,token));
+  if(winFallback)playFirst([winFallback],token,noNameSong);
+  else noNameSong();
  };
  const normal=()=>{
-  if(got>=5&&subject==='programming'){progRotate(token,nameSong);return}
+  if(got>=5&&subject==='programming'){
+   if((got===7||got===8)&&winFallback){playFirst([winFallback],token,()=>progRotate(token,nameSong));return}
+   progRotate(token,nameSong);return;
+  }
   const track=(full&&got>=5)?full:'';
   if(track){playWinQueue([track,winCongrats].filter(Boolean),token);return}
   nameSong();

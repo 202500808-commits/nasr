@@ -204,6 +204,8 @@ button.cta.next .arrow{font-size:1.1rem}
 .tabs .on{background:var(--leaf);border-color:var(--leaf);color:#06180d}
 .tabpane{padding-top:2px}
 .subject-grid .unum{display:none!important}
+#optionGrip{display:flex;justify-content:center;align-items:center;min-height:0;padding:2px 0}
+#optionGrip svg{width:58px!important;height:58px!important;max-width:58px}
 </style>
 </head>
 
@@ -356,7 +358,7 @@ button.cta.next .arrow{font-size:1.1rem}
     <div class="option-grip" id="optionGrip" hidden></div>
     <code id="pickedCode" hidden></code>
     <div class="nextwrap" id="nextWrap" hidden>
-      <button id="nextBtn" class="cta next"><span id="nextLabel">السؤال اللي بعده</span><span class="arrow">←</span></button>
+      <button id="nextBtn" class="cta next"><span class="arrow">←</span><span id="nextLabel">السؤال اللي بعده</span></button>
     </div>
     <button id="runBtn" class="cta" hidden>▶ RUN</button>
     <div id="qMascot"></div>

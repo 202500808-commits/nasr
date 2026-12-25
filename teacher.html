@@ -349,8 +349,18 @@ function parseCSV(text){
  return rows.filter(r=>r.some(x=>String(x).trim()!==''));
 }
 const HDR={prompt:['prompt','question','السؤال','سؤال'],answer:['answer','correct','الإجابة','الاجابة','الصح','الإجابة الصح'],unit:['unit','الوحدة','وحدة'],note:['note','explain','explanation','الشرح','تعليق'],choices:['choices','الاختيارات','الاختيار']};
-function pickHeader(h){const t=h.map(x=>String(x).trim().toLowerCase());const idx={};for(const k in HDR){const i=t.findIndex(v=>HDR[k].includes(v));if(i>=0)idx[k]=i}
- for(let n=1;n<=6;n++){const i=t.findIndex(v=>/^(choice|option|اختيار|خيار)\s*[1-6١-٦]$/.test(v)||v===('choice'+n)||v===('c'+n));if(i>=0){(idx.ch=(idx.ch||[]));idx.ch.push(i)}}
+function pickHeader(h){
+ const ar='١٢٣٤٥٦';
+ const t=h.map(x=>String(x).trim().toLowerCase().replace(/[١٢٣٤٥٦]/g,d=>'123456'[ar.indexOf(d)]));
+ const idx={};
+ for(const k in HDR){const i=t.findIndex(v=>HDR[k].includes(v));if(i>=0)idx[k]=i}
+ idx.ch=[];
+ for(let n=1;n<=6;n++){
+  const forms=['choice'+n,'option'+n,'c'+n,'اختيار'+n,'خيار'+n,'اختيار '+n,'خيار '+n,'اجابة'+n,'إجابة'+n];
+  const i=t.findIndex(v=>forms.includes(v));
+  if(i>=0&&!idx.ch.includes(i))idx.ch.push(i);
+ }
+ if(!idx.ch.length)idx.ch=null;
  return idx;
 }
 function normRows(list){

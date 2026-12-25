@@ -388,7 +388,9 @@ html[data-g="girl"] .sp-code{color:#ffb6dd;text-shadow:0 0 9px rgba(255,143,208,
   window.pushEvent=function(kind,subject,unit,meta){try{if(!save.openToken)return;queueCall('nasr_event',{p_token:save.openToken,p_kind:kind,p_subject:subject||'',p_unit:unit||'',p_meta:meta||{}})}catch(e){}};
   window.pushReport=function(o){try{var tk=(typeof ensureToken==='function')?ensureToken():(save.openToken||'');if(!tk)return;
    if(o&&!o.token)o.token=tk;queueCall('nasr_report',{p_token:tk,p_payload:o})}catch(e){}};
-  window.pushFeedback=function(text,stars){try{if(!save.openToken)return;queueCall('nasr_feedback',{p_token:save.openToken,p_text:String(text||'').slice(0,500),p_stars:Math.max(1,Math.min(5,+stars||5))})}catch(e){}};
+  window.pushFeedback=function(text,stars){try{var tk=(typeof ensureToken==='function')?ensureToken():(save.openToken||'');if(!tk)return;
+   var subj=(typeof S!=='undefined'&&S&&S.t)||'',unit=(typeof U!=='undefined'&&U&&U[0]&&U[0].t)||'';
+   queueCall('nasr_feedback',{p_token:tk,p_text:String(text||'').slice(0,500),p_stars:Math.max(1,Math.min(5,+stars||5)),p_name:(save.user&&save.user.name)||'',p_subject:subj,p_unit:unit})}catch(e){}};
   window.ensureToken=function(){if(!save.openToken||!/^[a-f0-9]{64}$/.test(save.openToken)){save.openToken=token();store()}return save.openToken};
   window.ensureRegistered=async function(){try{if(!save.user||!save.user.name)return false;ensureToken();if(save.openRegistered)return true;
    await call('register',{p_token:save.openToken,p_name:save.user.name});save.openRegistered=true;store();

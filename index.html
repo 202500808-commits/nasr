@@ -391,16 +391,19 @@ html[data-g="girl"] .sp-code{color:#ffb6dd;text-shadow:0 0 9px rgba(255,143,208,
   window.pushFeedback=function(text,stars){try{var tk=(typeof ensureToken==='function')?ensureToken():(save.openToken||'');if(!tk)return;
    var subj=(typeof S!=='undefined'&&S&&S.t)||'',unit=(typeof U!=='undefined'&&U&&U[0]&&U[0].t)||'';
    queueCall('nasr_feedback',{p_token:tk,p_text:String(text||'').slice(0,500),p_stars:Math.max(1,Math.min(5,+stars||5)),p_name:(save.user&&save.user.name)||'',p_subject:subj,p_unit:unit})}catch(e){}};
+  var DEV_KEY='nasr.device.id';
+  function deviceId(){try{var v=localStorage.getItem(DEV_KEY);if(v)return v;var a=crypto.getRandomValues(new Uint8Array(16)),h=[];
+   for(var i=0;i<a.length;i++)h.push(a[i].toString(16).padStart(2,'0'));var nv='dv_'+h.join('');localStorage.setItem(DEV_KEY,nv);return nv}catch(e){return ''}}
   var OLD_KEY='nasr.sec1.v1';
   function adoptOldToken(){try{if(/^[a-f0-9]{64}$/.test(save.openToken||''))return;var raw=localStorage.getItem(OLD_KEY);if(!raw)return;var o=JSON.parse(raw);var t=o&&o.openToken;
    if(/^[a-f0-9]{64}$/.test(t||'')){save.openToken=t;if(o.openRegistered)save.openRegistered=true;store()}}catch(e){}}
   window.ensureToken=function(){adoptOldToken();if(!save.openToken||!/^[a-f0-9]{64}$/.test(save.openToken)){save.openToken=token();store()}return save.openToken};
   window.ensureRegistered=async function(){try{if(!save.user||!save.user.name)return false;ensureToken();if(save.openRegistered)return true;
-   await call('register',{p_token:save.openToken,p_name:save.user.name});save.openRegistered=true;store();
+   await call('register',{p_token:save.openToken,p_name:save.user.name,p_device_id:deviceId()});save.openRegistered=true;store();
    if(save.user.g){try{await call('set_gender',{p_token:save.openToken,p_gender:save.user.g})}catch(e){}}
    flush();return true}catch(e){return false}};
   window.readCall=async function(action,body){try{return await call(action,body)}catch(e){return null}};
-  window.rosterRegister=async function(name,g){try{save.openToken=token();await call('register',{p_token:save.openToken,p_name:name});save.openRegistered=true;store();if(g)await call('set_gender',{p_token:save.openToken,p_gender:g});flush()}catch(e){save.openRegistered=false;store()}};
+  window.rosterRegister=async function(name,g){try{save.openToken=token();await call('register',{p_token:save.openToken,p_name:name,p_device_id:deviceId()});save.openRegistered=true;store();if(g)await call('set_gender',{p_token:save.openToken,p_gender:g});flush()}catch(e){save.openRegistered=false;store()}};
   window.rosterProgress=function(n,done){if(!save.openRegistered||!Number.isInteger(n)||n<1||n>13)return;save.openQueue=save.openQueue||{};save.openQueue[n]=!!save.openQueue[n]||!!done;store();flush()};
   window.revPlay=function(s,k){var all=[];(s.units||[]).forEach(function(u){(u.q||[]).forEach(function(q){all.push(q)})});if(!all.length)return;S=s;K=k;U=[{t:'مراجعة '+s.t,q:all,rev:true}];play(0)};
   window.addEventListener('online',flush);window.addEventListener('pageshow',flush);

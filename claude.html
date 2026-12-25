@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nasr Islands</title>
 <meta name="claude:search" content="منصة مذاكرة وبرمجة للبشمهندس أحمد نصر بشكل محرر كود. الطالب يختار مادة أو كورس، يحل أسئلة، يشوف المصدر والشرح، ويتواصل مع المهندس.">
@@ -70,7 +71,7 @@ function nav(cur){return `<div class="top"><button id="back">→ رجوع</butto
 function wire(){$.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));const m=$.querySelector('#m');if(m)m.onclick=()=>{save.mute=!save.mute;if(save.mute&&window.speechSynthesis)speechSynthesis.cancel();store();go(here)}}
 function go(k){stopSong();here=k;theme();if(save.user)day();if(!save.user?.g&&k!=='teacher')return reg(true);({subs:()=>list('subs'),courses:()=>list('courses'),reg:()=>reg(false),teacher}[k]||(()=>list('courses')))()}
 function home(){go(here)}
-function list(k){const items=D[k];$.innerHTML=nav(k)+`${hero()}<p>أهلاً <b>${esc(save.user.name)}</b>. اختار وابدأ.</p><p class="stats">⭐ ${save.pts||0} نقطة · 🔥 ${save.days||1} يوم ورا بعض</p>${noor('أنا '+palName()+'. دوس عليا ونتكلم.')}<div class="map">${items.map((s,i)=>`<button class="isle" data-i="${i}"><b>${s.t}</b><small>${s.units.length} مستوى</small></button>`).join('')}</div>`;wire();
+function list(k){const items=D[k];$.innerHTML=nav(k)+`${hero()}${noor('أنا '+palName()+'. دوس عليا ونتكلم.')}<p>أهلاً <b>${esc(save.user.name)}</b>. اختار وابدأ.</p><p class="stats">⭐ ${save.pts||0} نقطة · 🔥 ${save.days||1} يوم ورا بعض</p><div class="map">${items.map((s,i)=>`<button class="isle" data-i="${i}"><b>${s.t}</b><small>${s.units.length} مستوى</small></button>`).join('')}</div>`;wire();
  $.insertAdjacentHTML('beforeend','<div class="row"><a class="cta" href="https://202500808-commits.github.io/nasr/" target="_blank" rel="noopener">اللعبة الأصلية وكل تدريباتها</a></div>');$.querySelectorAll('.isle').forEach(b=>b.onclick=()=>units(k,items[+b.dataset.i]))}
 function units(k,s){stopSong();U=s.units;$.innerHTML=nav(k)+`<h2>${s.t}</h2><div class="map">${U.map((u,i)=>`<button class="isle" data-i="${i}"><b dir="auto">${u.t}</b><small>${u.q.length} سؤال</small><br><span class="stars">${starStr(save.stars[s.t+u.t]||0)}</span></button>`).join('')}</div>`;wire();scrollTo(0,0);
  $.querySelectorAll('.isle').forEach(b=>b.onclick=()=>{tune([440,660]);S=s;K=k;play(+b.dataset.i)})}
@@ -238,6 +239,10 @@ go('courses');
 .tline b{display:block;font-size:1rem}
 .tline small{display:block;color:#93a4b8;font-size:.8rem;line-height:1.6;margin-top:2px}
 .tline a{display:inline-block;margin-top:6px;font-size:.82rem;color:#35e0a0;text-decoration:none}
+@keyframes glowBoy{0%,100%{filter:drop-shadow(0 0 3px #3ee089)}50%{filter:drop-shadow(0 0 9px #3ee089) drop-shadow(0 0 20px rgba(62,224,137,.45))}}
+@keyframes glowGirl{0%,100%{filter:drop-shadow(0 0 3px #ff8fd0)}50%{filter:drop-shadow(0 0 9px #ff8fd0) drop-shadow(0 0 20px rgba(255,143,208,.45))}}
+.noor svg{animation:float 3s ease-in-out infinite,glowBoy 2.8s ease-in-out infinite}
+html[data-g="girl"] .noor svg{animation:float 3s ease-in-out infinite,glowGirl 2.8s ease-in-out infinite}
 </style>
 <script>
 (function(){

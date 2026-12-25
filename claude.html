@@ -73,12 +73,14 @@ function go(k){stopSong();here=k;theme();if(save.user)day();if(!save.user?.g&&k!
 function home(){go(here)}
 function list(k){const items=D[k];$.innerHTML=nav(k)+`${hero()}${noor('أنا '+palName()+'. دوس عليا ونتكلم.')}<p>أهلاً <b>${esc(save.user.name)}</b>. اختار وابدأ.</p><p class="stats">⭐ ${save.pts||0} نقطة · 🔥 ${save.days||1} يوم ورا بعض</p><div class="map">${items.map((s,i)=>`<button class="isle" data-i="${i}"><b>${s.t}</b><small>${s.units.length} مستوى</small></button>`).join('')}</div>`;wire();
  $.insertAdjacentHTML('beforeend','<div class="row"><a class="cta" href="https://202500808-commits.github.io/nasr/" target="_blank" rel="noopener">اللعبة الأصلية وكل تدريباتها</a></div>');$.querySelectorAll('.isle').forEach(b=>b.onclick=()=>units(k,items[+b.dataset.i]))}
-function units(k,s){stopSong();U=s.units;$.innerHTML=nav(k)+`<h2>${s.t}</h2><div class="row"><button id="revb">مراجعة المادة</button></div><div class="map">${U.map((u,i)=>`<button class="isle" data-i="${i}"><b dir="auto">${u.t}</b><small>${u.q.length} سؤال</small><br><span class="stars">${starStr(save.stars[s.t+u.t]||0)}</span></button>`).join('')}</div>`;wire();scrollTo(0,0);
- $.querySelectorAll('.isle').forEach(b=>b.onclick=()=>{tune([440,660]);S=s;K=k;play(+b.dataset.i)});const rb=$.querySelector('#revb');if(rb)rb.onclick=()=>{tune([440,660]);revPlay(s,k)}}
+function units(k,s){stopSong();U=s.units;$.innerHTML=nav(k)+`<h2>${s.t}</h2><div id="subfiles"></div><div class="row"><button id="revb">مراجعة المادة</button></div><div class="map">${U.map((u,i)=>`<button class="isle" data-i="${i}"><b dir="auto">${u.t}</b><small>${u.q.length} سؤال</small><br><span class="stars">${starStr(save.stars[s.t+u.t]||0)}</span></button>`).join('')}</div>`;wire();scrollTo(0,0);
+ $.querySelectorAll('.isle').forEach(b=>b.onclick=()=>{tune([440,660]);S=s;K=k;play(+b.dataset.i)});const rb=$.querySelector('#revb');if(rb)rb.onclick=()=>{tune([440,660]);revPlay(s,k)};try{subjectExtras(k,s)}catch(e){}}
 let S,K;
-function reg(first){const u=save.user||{};const pick=(n,l,v,cur)=>`<label class="pick"><input type="radio" name="${n}" value="${v}" required ${cur===v?'checked':''}>${l}</label>`;
- $.innerHTML=(first?hero()+'<h2>سجّل عشان تبدأ</h2>':nav('reg'))+`<form class="q"><label>اسمك<input id="nm" required maxlength="30" value="${esc(u.name||'')}"></label><p>إنت ولد ولا بنت؟</p><div class="row">${pick('g','ولد','boy',u.g)}${pick('g','بنت','girl',u.g)}</div><p>تحب تتكلم مع مين؟</p><div class="row">${pick('pal','نور (ولد)','boy',u.pal)}${pick('pal','نورا (بنت)','girl',u.pal)}</div><div class="row"><button class="cta">${first?'سجّل وابدأ':'احفظ'}</button></div><p><small>بياناتك محفوظة على الجهاز ده بس.</small></p><button type="button" id="stest">🔊 جرّب الصوت</button><p id="sres" aria-live="polite"></p></form>${first?'<div class="row"><button data-go="teacher">أنا البشمهندس</button></div>':'<div class="row"><button id="wipe">امسح تقدمي</button></div>'}`;wire();
+function reg(first){const u=save.user||{};const starBtns=[1,2,3,4,5].map(i=>'<button type="button" class="star" data-s="'+i+'" aria-label="'+i+'">★</button>').join('');const pick=(n,l,v,cur)=>`<label class="pick"><input type="radio" name="${n}" value="${v}" required ${cur===v?'checked':''}>${l}</label>`;
+ $.innerHTML=(first?hero()+'<h2>سجّل عشان تبدأ</h2>':nav('reg'))+`<form class="q"><label>اسمك<input id="nm" required maxlength="30" value="${esc(u.name||'')}"></label><p>إنت ولد ولا بنت؟</p><div class="row">${pick('g','ولد','boy',u.g)}${pick('g','بنت','girl',u.g)}</div><p>تحب تتكلم مع مين؟</p><div class="row">${pick('pal','نور (ولد)','boy',u.pal)}${pick('pal','نورا (بنت)','girl',u.pal)}</div><div class="row"><button class="cta">${first?'سجّل وابدأ':'احفظ'}</button></div><p><small>بياناتك محفوظة على الجهاز ده بس.</small></p><button type="button" id="stest">🔊 جرّب الصوت</button><p id="sres" aria-live="polite"></p></form>${first?'<div class="row"><button data-go="teacher">أنا البشمهندس</button></div>':('<div class="q fb"><h3>قول لنا رأيك</h3><p><small>نجومك من ١ لـ ٥ وكلمة منك بتوصل للبشمهندس.</small></p><div class="row fbstars">'+starBtns+'</div><textarea id="fbt" maxlength="300" placeholder="اكتب رأيك في اللعبة…"></textarea><div class="row"><button type="button" id="fbs">ابعت رأيك</button></div><p id="fbr" aria-live="polite"></p></div><div class="row"><button id="wipe">امسح تقدمي</button></div>')}`;wire();
  $.querySelectorAll('[name=g]').forEach(r=>r.onchange=()=>{document.documentElement.dataset.g=r.value;const p=$.querySelector('[name=pal]:checked');if(!p)$.querySelector(`[name=pal][value=${r.value}]`).checked=true});
+ const stars=$.querySelectorAll('.star');let picked=0;stars.forEach(b=>b.onclick=()=>{picked=+b.dataset.s;stars.forEach(x=>x.classList.toggle('on',+x.dataset.s<=picked))});
+ const fbs=$.querySelector('#fbs');if(fbs)fbs.onclick=()=>{const t=($.querySelector('#fbt')||{}).value||'';if(!picked&&!t.trim()){$.querySelector('#fbr').textContent='اختار نجوم أو اكتب كلمة الأول.';return}pushFeedback(t,picked||5);$.querySelector('#fbr').textContent='وصلت، شكراً يا بطل.';$.querySelector('#fbt').value='';picked=0;stars.forEach(x=>x.classList.remove('on'))};
  const w=$.querySelector('#wipe');if(w)w.onclick=()=>{if(w.dataset.sure){try{localStorage.removeItem('isles')}catch(e){}location.reload()}else{w.dataset.sure=1;w.textContent='متأكد؟ دوس تاني'}};
  $.querySelector('form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),n=$.querySelector('#nm').value.trim();if(!n)return;save.user={name:n,grade:'أولى ثانوي',g:f.get('g'),pal:f.get('pal')};store();theme();greeted=true;go('courses');greet();try{rosterRegister(n,f.get('g'))}catch(e){}}}
 function soundTest(){const o=document.querySelector('#sres');save.mute=false;store();tune([523,659,784,1047]);player.src=TOP[2];player.play().then(()=>o.textContent='المقطع شغال. لو مش سامعه علّي صوت الموبايل.').catch(e=>o.textContent='الموبايل رفض الصوت: '+e.name+'. ابعت الرسالة دي للبشمهندس.')}
@@ -208,7 +210,7 @@ function chat(){const d=$d('#chat');if(d.hidden){d.hidden=false}d.innerHTML=`<di
  d.querySelector('#sw').onclick=()=>{save.user.pal=pal()==='girl'?'boy':'girl';store();document.querySelectorAll('.pal').forEach(b=>b.innerHTML=face(pal()));chat()};
  const R=window.SpeechRecognition||window.webkitSpeechRecognition,mic=d.querySelector('#mic');if(!R)mic.hidden=true;else mic.onclick=()=>{const r=new R();r.lang='ar-EG';r.onresult=e=>send(e.results[0][0].transcript);r.onerror=()=>add('المايك مش متاح هنا، اكتب سؤالك.','');try{r.start();mic.textContent='🔴';r.onend=()=>mic.textContent='🎤'}catch(e){}}}
 const $d=s=>document.querySelector(s);
-function play(ui){stopSong();const u=U[ui],qs=shuf(u.q).slice(0,10);let n=0,score=0,combo=0;window.roundWrong=[];
+function play(ui){stopSong();const u=U[ui],qs=shuf(u.q).slice(0,10);let n=0,score=0,combo=0;window.roundWrong=[];try{pushEvent('enter',S&&S.t,(u&&u.t)||'',{k:K,rev:!!(u&&u.rev)})}catch(e){}
  function ask(){const q=qs[n],right=q[1+q[5]],opts=shuf(q.slice(1,5));let used=0,done=false;current={q,done:false};
   $.innerHTML=`<div class="top"><button id="x">رجوع</button><div class="bar"><i style="width:${n/qs.length*100}%"></i></div><span>${n+1}/${qs.length}</span></div><div class="q">${q[0]}</div><div class="opts">${opts.map(o=>`<button dir="auto">${o}</button>`).join('')}</div>${noor(combo>2?`${combo} ورا بعض! كمّل.`:'خد وقتك، مفيش عدّاد.','<div class="row"><button id="h">شيل إجابتين</button><button id="e">فكّرني بالفكرة</button><button id="rd">اقرا السؤال</button></div>')}`;
   scrollTo(0,0);const say=$.querySelector('#say'),bs=[...$.querySelectorAll('.opts button')];
@@ -225,8 +227,8 @@ function play(ui){stopSong();const u=U[ui],qs=shuf(u.q).slice(0,10);let n=0,scor
    r.querySelector('#huh').onclick=e=>{e.target.remove();const x='تعالى واحدة واحدة. السؤال: '+q[0]+'. الإجابة الصح: '+right+'. السبب: '+q[6];say.innerHTML=`<p dir="auto">${x}</p>${src}<p>لسه مش فاهم؟ <a href="${wa('يا بشمهندس، أنا '+save.user.name+' ومش فاهم السؤال ده: '+q[0])}" target="_blank" rel="noopener">كلّم البشمهندس على واتساب</a><br><span dir="ltr">01027789484</span></p>`;};r.firstChild.onclick=()=>{n++;n<qs.length?ask():end()};r.firstChild.focus({preventScroll:true});r.scrollIntoView({block:'nearest',behavior:'smooth'})})}
  function end(){try{if(K==='subs'&&S&&S.t==='تكنولوجيا المعلومات'&&!(U[0]&&U[0].rev))rosterProgress(ui+1,(score/qs.length)>=.5)}catch(e){}const f=score/qs.length,s=f===1?3:f>=.75?2:f>=.5?1:0,key=S.t+u.t;save.stars[key]=Math.max(s,save.stars[key]||0);save.log[S.t+' / '+u.t]=score+' من '+qs.length;const ten=Math.round(f*10),won=ten>=5;save.streak=won?(save.streak||0)+1:0;const sing=()=>playRoundSong(ten);store();if(won)confetti(s===3?160:80);
   const repObj={v:1,student:save.user.name,grade:save.user.grade||'',gender:save.user.g||'',subject:S.t,unit:(U[ui]&&U[ui].t)||'',score:score,total:qs.length,wrong:(window.roundWrong||[]).slice(0,5),at:new Date().toISOString(),token:save.openToken||''};
-  const repHref=reportLink(repObj);
-  $.innerHTML=`<div class="big"><img class="endlogo" src="${IMG.logo}" alt="سنتر نصر"><div class="stars">${starStr(s)}</div><h1>${won?'Build succeeded ✓':'قربت أوي'}</h1><p>جاوبت ${score} من ${qs.length}</p><p><b>${cheer(save.streak)}</b></p><p class="lyric">${won?esc(lyrics(save.user.name.split(' ')[0],score,S.t)):'ولا يهمك، جولة كمان وهتعملها'}</p>${won?`<div id="prize" class="q prize" hidden><img class="endlogo" src="${IMG.logo}" alt="سنتر نصر"><br><img src="${IMG.mo}" alt="مستر محمد نصر"><h2>مستر محمد بيهنيك على فوزك 👏</h2><div class="gifticon">🎁</div><p>دي مكافأتك، اختار لعبة والعب.</p><button id="gift" class="cta">🎮 افتح ألعاب المكافأة</button></div><div class="q offer"><h3>🚀 عرض البشمهندس أحمد نصر لطلبة سنتر نصر</h3><p>مهندس أمن سيبراني ومؤسس Codevia</p><p>✅ 80% تطبيق عملي<br>✅ مشاريع حقيقية<br>✅ فريق بيدعمك<br>✅ تجهيز لسوق العمل</p><p>Python · C++ · Java · Web</p><div class="row"><a class="cta" href="https://202500808-commits.github.io/" target="_blank" rel="noopener">شوف الكورسات والأسعار</a><a href="${wa('يا بشمهندس، أنا طالب من سنتر نصر وعايز أعرف العرض')}" target="_blank" rel="noopener">اسأل عن العرض على واتساب</a></div><p><small>استأذن ولي أمرك قبل الحجز أو الدفع</small></p></div><button id="skip">🎁 ورّيني المكافأة</button>`:''}<button id="song">🎵 ${won?'اسمع أغنيتك تاني':'اسمع التشجيع'}</button>${noor(s>1?'شغل جامد. جاهز للمستوى اللي بعده؟':'جولة كمان وهتعملها.')}<div class="q rep"><h3>ابعت تقريرك للبشمهندس</h3><p>${esc(save.user.name)} · ${esc(S.t)} · ${esc((U[ui]&&U[ui].t)||"")} · ${score} من ${qs.length}</p><p><small>التقرير فيه الأسئلة اللي غلطت فيها، وبيتبعت لمستر محمد على واتساب.</small></p><a class="cta" id="repbtn" href="${repHref}" target="_blank" rel="noopener">ابعت التقرير للبشمهندس</a></div><div class="row" style="justify-content:center;margin-top:20px"><button id="again">العب تاني</button><button id="map">المستويات</button></div></div>`;
+  const repHref=reportLink(repObj);window.__lastReport=repObj;
+  $.innerHTML=`<div class="big"><img class="endlogo" src="${IMG.logo}" alt="سنتر نصر"><div class="stars">${starStr(s)}</div><h1>${won?'Build succeeded ✓':'قربت أوي'}</h1><p>جاوبت ${score} من ${qs.length}</p><p><b>${cheer(save.streak)}</b></p><p class="lyric">${won?esc(lyrics(save.user.name.split(' ')[0],score,S.t)):'ولا يهمك، جولة كمان وهتعملها'}</p>${won?`<div id="prize" class="q prize" hidden><img class="endlogo" src="${IMG.logo}" alt="سنتر نصر"><br><img src="${IMG.mo}" alt="مستر محمد نصر"><h2>مستر محمد بيهنيك على فوزك 👏</h2><div class="gifticon">🎁</div><p>دي مكافأتك، اختار لعبة والعب.</p><button id="gift" class="cta">🎮 افتح ألعاب المكافأة</button></div><div class="q offer"><h3>🚀 عرض البشمهندس أحمد نصر لطلبة سنتر نصر</h3><p>مهندس أمن سيبراني ومؤسس Codevia</p><p>✅ 80% تطبيق عملي<br>✅ مشاريع حقيقية<br>✅ فريق بيدعمك<br>✅ تجهيز لسوق العمل</p><p>Python · C++ · Java · Web</p><div class="row"><a class="cta" href="https://202500808-commits.github.io/" target="_blank" rel="noopener">شوف الكورسات والأسعار</a><a href="${wa('يا بشمهندس، أنا طالب من سنتر نصر وعايز أعرف العرض')}" target="_blank" rel="noopener">اسأل عن العرض على واتساب</a></div><p><small>استأذن ولي أمرك قبل الحجز أو الدفع</small></p></div><button id="skip">🎁 ورّيني المكافأة</button>`:''}<button id="song">🎵 ${won?'اسمع أغنيتك تاني':'اسمع التشجيع'}</button>${noor(s>1?'شغل جامد. جاهز للمستوى اللي بعده؟':'جولة كمان وهتعملها.')}<div class="q rep"><h3>ابعت تقريرك للبشمهندس</h3><p>${esc(save.user.name)} · ${esc(S.t)} · ${esc((U[ui]&&U[ui].t)||"")} · ${score} من ${qs.length}</p><p><small>التقرير فيه الأسئلة اللي غلطت فيها، وبيتبعت لمستر محمد على واتساب.</small></p><a class="cta" id="repbtn" href="${repHref}" rel="noopener" onclick="event.preventDefault();try{pushReport(window.__lastReport)}catch(e){};try{window.open(this.href,'_blank','noopener')}catch(e){}">ابعت التقرير للبشمهندس</a></div><div class="row" style="justify-content:center;margin-top:20px"><button id="again">العب تاني</button><button id="map">المستويات</button></div></div>`;
   store();$.querySelector('#song').onclick=sing;const card=$.querySelector('#prize'),skip=$.querySelector('#skip'),show=()=>{if(!card||!card.isConnected||!card.hidden)return;card.hidden=false;skip.hidden=true;card.scrollIntoView({block:'nearest',behavior:'smooth'})};if(skip)skip.onclick=show;Promise.resolve(sing()).then(show,show);if(won)setTimeout(show,8000);$.querySelector('#gift')?.addEventListener('click',arcade);$.querySelector('#again').onclick=()=>play(ui);$.querySelector('#map').onclick=()=>units(K,S)}
  ask()}
 document.addEventListener('click',e=>{if(e.target.closest('.pal'))chat()});
@@ -278,6 +280,10 @@ html[data-g="girl"] .tcard .wa{border-color:rgba(255,143,208,.5);color:#ffb6dd}
 .field .catch .fish{font-size:1.3rem}
 .field .wave{position:absolute;inset:auto 0 0 0;height:26%;background:linear-gradient(180deg,rgba(93,232,224,.18),rgba(93,232,224,.02));pointer-events:none}
 .note{color:#93a4b8;font-size:.82rem;line-height:1.7;margin:0 0 10px}
+.fb textarea{width:100%;min-height:84px;border-radius:12px;border:1px solid var(--line);background:#0b1a24;color:#e7f0f7;padding:10px;font-family:inherit;font-size:.9rem;margin-top:8px}
+.fbstars{justify-content:center;gap:6px}
+.star{background:transparent;border:0;font-size:1.6rem;color:#4a5b6b;padding:2px 6px;cursor:pointer}
+.star.on{color:#ffd76a}
 </style>
 <script>
 (function(){
@@ -297,13 +303,23 @@ html[data-g="girl"] .tcard .wa{border-color:rgba(255,143,208,.5);color:#ffb6dd}
 (function(){
   var CFG={url:"https://hdljgmzfmavvsmvomhfc.supabase.co",key:"sb_publishable_GjWLsty4KEpr2l_qnVz6mg_aA0lAO6X"};
   function token(){var t=save.openToken;if(!/^[a-f0-9]{64}$/.test(t||'')){t=[];var a=crypto.getRandomValues(new Uint8Array(32));for(var i=0;i<a.length;i++)t.push(a[i].toString(16).padStart(2,'0'));t=t.join('');save.openToken=t;store()}return t}
-  async function call(action,body){var r=await fetch(CFG.url+'/rest/v1/rpc/nasr_open_'+action,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});var d=await r.json();if(!r.ok)throw Error((d&&d.message)||'request_failed');return d}
+  async function call(action,body){var fn=(String(action).indexOf('nasr_')===0)?String(action):('nasr_open_'+action);var r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});var d=await r.json();if(!r.ok)throw Error((d&&d.message)||'request_failed');return d}
   var busy=false;
-  async function flush(){if(!save.openRegistered||busy)return;busy=true;try{var q=save.openQueue||{};for(var k in q){var done=q[k];await call('progress',{p_token:save.openToken,p_unit:+k,p_completed:done});if(q[k]===done)delete q[k];store()}}catch(e){}finally{busy=false}}
+  async function flush(){if(!save.openRegistered||busy)return;busy=true;
+   try{var q=save.openQueue||{};for(var k in q){var done=q[k];try{await call('progress',{p_token:save.openToken,p_unit:+k,p_completed:done});if(q[k]===done)delete q[k];store()}catch(e){}}}
+   finally{busy=false}
+   var out=save.openOut||[];while(out.length){var it=out[0];try{await call(it.a,it.b)}catch(e){break}out.shift();save.openOut=out;store()}}
+  window.flushQueue=flush;
+  window.queueCall=function(action,body){if(!save.openToken)return false;save.openOut=save.openOut||[];save.openOut.push({a:action,b:body,t:Date.now()});if(save.openOut.length>40)save.openOut=save.openOut.slice(-40);store();flush();return true};
+  window.pushEvent=function(kind,subject,unit,meta){try{if(!save.openToken)return;queueCall('nasr_event',{p_token:save.openToken,p_kind:kind,p_subject:subject||'',p_unit:unit||'',p_meta:meta||{}})}catch(e){}};
+  window.pushReport=function(o){try{if(!save.openToken)return;queueCall('nasr_report',{p_token:save.openToken,p_payload:o})}catch(e){}};
+  window.pushFeedback=function(text,stars){try{if(!save.openToken)return;queueCall('nasr_feedback',{p_token:save.openToken,p_text:String(text||'').slice(0,500),p_stars:Math.max(1,Math.min(5,+stars||5))})}catch(e){}};
+  window.readCall=async function(action,body){try{return await call(action,body)}catch(e){return null}};
   window.rosterRegister=async function(name,g){try{save.openToken=token();await call('register',{p_token:save.openToken,p_name:name});save.openRegistered=true;store();if(g)await call('set_gender',{p_token:save.openToken,p_gender:g});flush()}catch(e){save.openRegistered=false;store()}};
   window.rosterProgress=function(n,done){if(!save.openRegistered||!Number.isInteger(n)||n<1||n>13)return;save.openQueue=save.openQueue||{};save.openQueue[n]=!!save.openQueue[n]||!!done;store();flush()};
   window.revPlay=function(s,k){var all=[];(s.units||[]).forEach(function(u){(u.q||[]).forEach(function(q){all.push(q)})});if(!all.length)return;S=s;K=k;U=[{t:'مراجعة '+s.t,q:all,rev:true}];play(0)};
   window.addEventListener('online',flush);window.addEventListener('pageshow',flush);setTimeout(flush,2500);
+  window.addEventListener('pagehide',function(){try{if(save.openToken&&save.openRegistered){var body={p_token:save.openToken,p_kind:'quit',p_subject:(typeof S!=='undefined'&&S&&S.t)||'',p_unit:(typeof U!=='undefined'&&U&&U[0]&&U[0].t)||'',p_meta:{}};fetch(CFG.url+'/rest/v1/rpc/nasr_event',{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit',keepalive:true})}}catch(e){}});
 })();
 </script>
 
@@ -434,4 +450,47 @@ function fish(){const g=fieldStage('صياد المواد','دوس على موا
  requestAnimationFrame(tick);
  g.f.addEventListener('click',e=>{const t=e.target.closest('.catch');if(!t||!live)return;const it=items.find(o=>o.el===t);if(!it)return;t.remove();got++;addPts(4);tune([660,880])});
  g.rs.onclick=fish}
+</script>
+
+<script>
+/* ---------- what the teacher page sends back to the student ---------- */
+const __filesCache={},__extraDone={};
+function fileList(items){return (items||[]).map(it=>{
+ const url=it.url||it.file_url||it.link||it.href||'';
+ const name=it.title||it.name||it.label||it.filename||'ملف';
+ return url?'<a class="cta" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(name)+'</a>':'';
+}).filter(Boolean)}
+async function subjectExtras(k,s){
+ if(!s||!s.t)return;
+ if(!__filesCache[s.t]){
+   const f=await readCall('nasr_files',{p_subject:s.t});
+   if(Array.isArray(f))__filesCache[s.t]=fileList(f);
+ }
+ const box=document.getElementById('subfiles');
+ if(box&&__filesCache[s.t]&&__filesCache[s.t].length){
+   box.innerHTML='<div class="q"><h3>ملفات البشمهندس للمادة</h3><div class="row">'+__filesCache[s.t].join('')+'</div></div>';
+ }
+ if(__extraDone[s.t])return;
+ const qs=await readCall('nasr_extra_questions',{p_subject:s.t});
+ if(!Array.isArray(qs)||!qs.length){__extraDone[s.t]=1;return}
+ let added=0;
+ qs.forEach(o=>{
+   const prompt=String(o.prompt||o.question||'').trim();if(!prompt)return;
+   const opts=Array.isArray(o.options)?o.options:null;if(!opts||opts.length<2)return;
+   const ai=+(o.answerIndex!=null?o.answerIndex:(o.answer_index!=null?o.answer_index:0))||0;
+   const correct=opts[ai]||opts[0];
+   const others=opts.filter((x,i)=>i!==ai);
+   while(others.length<3)others.push('مفيش إجابة صحيحة');
+   const unitName=String(o.unit||o.unitTitle||'').trim();
+   let target=null;
+   (s.units||[]).forEach(u=>{if(!target&&unitName&&u.t===unitName)target=u});
+   if(!target)target=(s.units||[])[0];
+   if(!target)return;
+   if((target.q||[]).some(x=>String(x[0]).trim()===prompt))return;
+   target.q.push([prompt,correct,others[0],others[1],others[2],0,String(o.explanation||'')]);
+   added++;
+ });
+ __extraDone[s.t]=1;
+ if(added){try{units(k,s)}catch(e){}}
+}
 </script>

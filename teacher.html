@@ -83,7 +83,7 @@ const safeStore=(s,k,v)=>{try{if(v===undefined)return s.getItem(rk(k));if(v===nu
 const getStorage=()=>{try{return JSON.parse(localStorage.getItem('nasr.sec1.v1')||'{}')}catch(e){return{}}};
 if(getStorage().gender==='girl')document.body.classList.add('theme-girl');
 const msg=(t,error=false)=>{$('#msg').textContent=t||'';$('#msg').classList.toggle('error',!!error);};
-const rpcNames=new Set(['teacher_access','create_class','rotate_link','list_classes','join_info','join','class_status','start','finish','class_board','teacher_board','teacher_open_progress','teacher_roster','teacher_content_list','teacher_content_save','teacher_content_delete','teacher_files','teacher_file_save','teacher_file_delete','teacher_questions','teacher_questions_import','teacher_question_delete','teacher_admins','teacher_admin_add','teacher_admin_remove','teacher_reports','teacher_report_seen','teacher_feedback','teacher_feedback_seen','teacher_students','teacher_student','teacher_stats']);
+const rpcNames=new Set(['teacher_access','create_class','rotate_link','list_classes','join_info','join','class_status','start','finish','class_board','teacher_board','teacher_open_progress','teacher_roster','teacher_content_list','teacher_content_save','teacher_content_delete','teacher_files','teacher_file_save','teacher_file_delete','teacher_questions','teacher_questions_import','teacher_question_delete','teacher_admins','teacher_admin_add','teacher_admin_remove','teacher_reports','teacher_report_seen','teacher_feedback','teacher_feedback_seen','teacher_students','teacher_student','teacher_stats','teacher_file_upload','file_get']);
 const req=async(path,data,jwt='')=>{if(!CFG.url||!CFG.key)throw Error('not_ready');
  const r=await fetch(CFG.url+path,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',apikey:CFG.key,...(jwt?{Authorization:'Bearer '+jwt}:{})},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
  let j;try{j=await r.json()}catch(e){};if(!r.ok)throw Error(j?.message||j?.error_description||'request_failed');return j;
@@ -314,6 +314,7 @@ function paintFeedback(){
  }
 }
 
+const fileToB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const s=String(r.result||'');res(s.slice(s.indexOf(',')+1))};r.onerror=()=>rej(Error('read_failed'));r.readAsDataURL(f)});
 let filesRows=[],pendingFile=null,pendingQuestions=null;
 const KINDLBL={revision:'شرح / مراجعة',questions:'أسئلة'};
 function initFileSubjects(){const sel=$('#fSubject');if(!sel)return;sel.replaceChildren();for(const s of SUBJECTS)addOption(sel,s,s);addOption(sel,'كل المواد','كل المواد');}
@@ -329,7 +330,10 @@ function paintFiles(){
   c.append(E('div',(f.subject||'')+' · '+(KINDLBL[f.kind]||f.kind)+' · '+fsize(f.bytes)+' · '+AR_D(f.created),'tiny'));
   if(f.active===false)c.append(E('div','متوقف','tiny'));
   const acts=E('div',null,'acts');
-  const a=E('a','افتح');a.href=f.url;a.target='_blank';a.rel='noopener';acts.append(a);
+  const op=E('button','افتح');op.type='button';op.onclick=async()=>{
+   if(String(f.url||'').startsWith('db:')){try{const d=await rpc('file_get',{p_id:f.id});const bytes=Uint8Array.from(atob(d.b64),c=>c.charCodeAt(0));window.open(URL.createObjectURL(new Blob([bytes],{type:d.mime})),'_blank')}catch(e){msg('مش قادرين نفتح الملف.',true)}}
+   else window.open(f.url,'_blank');
+  };acts.append(op);
   const cp=E('button','انسخ اللينك');cp.type='button';cp.onclick=async()=>{try{await navigator.clipboard.writeText(f.url);msg('اللينك اتنسخ.')}catch(e){msg('مش قادر أنسخ. افتح الملف وانسخ من المتصفح.',true)}};acts.append(cp);
   const del=E('button','حذف');del.type='button';del.onclick=async()=>{if(!confirm('تحذف الملف ده؟'))return;try{await teacher('teacher_file_delete',{p_id:f.id});if(f.path)fetch(CFG.url+'/storage/v1/object/nasr-files/'+f.path,{method:'DELETE',headers:{apikey:CFG.key,Authorization:'Bearer '+session.token}}).catch(()=>{});await loadFiles();msg('الملف اتحذف.')}catch(e){handleTeacherError(e)}};acts.append(del);
   c.append(acts);host.append(c);
@@ -433,12 +437,8 @@ $('#fUpload').onclick=async()=>{
  if(!subject){msg('اختار المادة الأول.',true);return}
  const b=$('#fUpload');b.disabled=true;msg('بنرفع الملف…');
  try{
-  const ext=(pendingFile.name.split('.').pop()||'bin').toLowerCase().slice(0,5);
-  const path='f/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.'+ext;
-  const up=await fetch(CFG.url+'/storage/v1/object/nasr-files/'+path,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+session.token,'x-upsert':'true','Content-Type':pendingFile.type||'application/octet-stream'},body:pendingFile});
-  if(!up.ok){let j={};try{j=await up.json()}catch(e){};throw Error(j.message||'upload_failed')}
-  const url=CFG.url+'/storage/v1/object/public/nasr-files/'+path;
-  const saved=await teacher('teacher_file_save',{p_subject:subject,p_kind:kind,p_title:title,p_url:url,p_path:path,p_bytes:pendingFile.size,p_note:null,p_id:null,p_active:true});
+  const b64=await fileToB64(pendingFile);
+  const saved=await teacher('teacher_file_upload',{p_subject:subject,p_kind:kind,p_title:title,p_mime:pendingFile.type||'application/octet-stream',p_b64:b64});
   let extra='';
   if(kind==='questions'&&pendingQuestions&&pendingQuestions.rows.length){
    msg('بنضيف الأسئلة…');

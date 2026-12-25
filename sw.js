@@ -1,4 +1,4 @@
-const CACHE='nasr-v5';
+const CACHE='nasr-v6';
 const SHELL=['./','./index.html','./update.js','./manifest.webmanifest','./img/icon-192.png','./img/icon-512.png','./img/icon-maskable-512.png','./img/teacher.jpg','./audio/win_tracks/config.json'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
@@ -22,6 +22,7 @@ self.addEventListener('fetch',e=>{
  if(req.mode==='navigate'||/\/index\.html$/.test(p)){
   e.respondWith(netFirst()
    .then(r=>r||caches.match(req))
+   .then(r=>r||caches.match(p))
    .then(r=>r||caches.match('./index.html'))
    .then(r=>r||new Response('<!doctype html><meta charset="utf-8"><title>سنتر نصر</title><p style="font-family:sans-serif;padding:24px;direction:rtl">افتح اللعبة مرة واحدة وانت متصل بالنت عشان تشتغل من غير نت.</p>',{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}})));
   return;

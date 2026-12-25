@@ -208,7 +208,7 @@ function chat(){const d=$d('#chat');if(d.hidden){d.hidden=false}d.innerHTML=`<di
  d.querySelector('#sw').onclick=()=>{save.user.pal=pal()==='girl'?'boy':'girl';store();document.querySelectorAll('.pal').forEach(b=>b.innerHTML=face(pal()));chat()};
  const R=window.SpeechRecognition||window.webkitSpeechRecognition,mic=d.querySelector('#mic');if(!R)mic.hidden=true;else mic.onclick=()=>{const r=new R();r.lang='ar-EG';r.onresult=e=>send(e.results[0][0].transcript);r.onerror=()=>add('المايك مش متاح هنا، اكتب سؤالك.','');try{r.start();mic.textContent='🔴';r.onend=()=>mic.textContent='🎤'}catch(e){}}}
 const $d=s=>document.querySelector(s);
-function play(ui){stopSong();const u=U[ui],qs=shuf(u.q).slice(0,10);let n=0,score=0,combo=0;
+function play(ui){stopSong();const u=U[ui],qs=shuf(u.q).slice(0,10);let n=0,score=0,combo=0;window.roundWrong=[];
  function ask(){const q=qs[n],right=q[1+q[5]],opts=shuf(q.slice(1,5));let used=0,done=false;current={q,done:false};
   $.innerHTML=`<div class="top"><button id="x">رجوع</button><div class="bar"><i style="width:${n/qs.length*100}%"></i></div><span>${n+1}/${qs.length}</span></div><div class="q">${q[0]}</div><div class="opts">${opts.map(o=>`<button dir="auto">${o}</button>`).join('')}</div>${noor(combo>2?`${combo} ورا بعض! كمّل.`:'خد وقتك، مفيش عدّاد.','<div class="row"><button id="h">شيل إجابتين</button><button id="e">فكّرني بالفكرة</button><button id="rd">اقرا السؤال</button></div>')}`;
   scrollTo(0,0);const say=$.querySelector('#say'),bs=[...$.querySelectorAll('.opts button')];
@@ -217,14 +217,16 @@ function play(ui){stopSong();const u=U[ui],qs=shuf(u.q).slice(0,10);let n=0,scor
   $.querySelector('#e').onclick=e=>{e.target.disabled=true;used=1;say.textContent='تلميح: '+q[6]};
   $.querySelector('#rd').onclick=()=>{if(!speak(q[0]+'. '+opts.join('. ')))say.textContent='الجهاز ده مش بيدعم القراءة بالصوت.'};
   bs.forEach((b,i)=>b.onclick=()=>{if(done)return;done=true;current.done=true;const ok=opts[i]===right;bs.forEach((x,k)=>{x.disabled=true;if(opts[k]===right)x.classList.add('ok')});
-   if(ok){score++;combo++;save.pts=(save.pts||0)+10;store();say_(combo===3?'streak_1':combo%2?'correct_1':'correct_2');if(combo%3===0)confetti(40)}else{save.wrong=[q[0],...save.wrong.filter(x=>x!==q[0])].slice(0,15);store();b.classList.add('no');combo=0;say_('wrong_1')}
+   if(ok){score++;combo++;save.pts=(save.pts||0)+10;store();say_(combo===3?'streak_1':combo%2?'correct_1':'correct_2');if(combo%3===0)confetti(40)}else{save.wrong=[q[0],...save.wrong.filter(x=>x!==q[0])].slice(0,15);store();try{window.roundWrong.push(q[0])}catch(e){}b.classList.add('no');combo=0;say_('wrong_1')}
    say.textContent=(ok?(used?'صح! المرة الجاية لوحدك. ':'برافو! '):'ولا يهمك. ')+q[6];
    const r=$.querySelector('.row');const src=q[7]?`<p><a href="${q[7]}" target="_blank" rel="noopener">المصدر: كتاب الوزارة</a> <b>${q[8]||''}</b></p>`:'<p><small>السؤال ده لسه مالوش مصدر مسجل.</small></p>';
    if(!ok)say.insertAdjacentHTML('beforeend',`<p>الإجابة الصح: <b dir="auto">${right}</b></p>`);say.insertAdjacentHTML('beforeend',src);
    r.innerHTML='<button id="nx">التالي</button><button id="huh">مش فاهم</button>';
    r.querySelector('#huh').onclick=e=>{e.target.remove();const x='تعالى واحدة واحدة. السؤال: '+q[0]+'. الإجابة الصح: '+right+'. السبب: '+q[6];say.innerHTML=`<p dir="auto">${x}</p>${src}<p>لسه مش فاهم؟ <a href="${wa('يا بشمهندس، أنا '+save.user.name+' ومش فاهم السؤال ده: '+q[0])}" target="_blank" rel="noopener">كلّم البشمهندس على واتساب</a><br><span dir="ltr">01027789484</span></p>`;};r.firstChild.onclick=()=>{n++;n<qs.length?ask():end()};r.firstChild.focus({preventScroll:true});r.scrollIntoView({block:'nearest',behavior:'smooth'})})}
  function end(){try{if(K==='subs'&&S&&S.t==='تكنولوجيا المعلومات'&&!(U[0]&&U[0].rev))rosterProgress(ui+1,(score/qs.length)>=.5)}catch(e){}const f=score/qs.length,s=f===1?3:f>=.75?2:f>=.5?1:0,key=S.t+u.t;save.stars[key]=Math.max(s,save.stars[key]||0);save.log[S.t+' / '+u.t]=score+' من '+qs.length;const ten=Math.round(f*10),won=ten>=5;save.streak=won?(save.streak||0)+1:0;const sing=()=>playRoundSong(ten);store();if(won)confetti(s===3?160:80);
-  $.innerHTML=`<div class="big"><img class="endlogo" src="${IMG.logo}" alt="سنتر نصر"><div class="stars">${starStr(s)}</div><h1>${won?'Build succeeded ✓':'قربت أوي'}</h1><p>جاوبت ${score} من ${qs.length}</p><p><b>${cheer(save.streak)}</b></p><p class="lyric">${won?esc(lyrics(save.user.name.split(' ')[0],score,S.t)):'ولا يهمك، جولة كمان وهتعملها'}</p>${won?`<div id="prize" class="q prize" hidden><img class="endlogo" src="${IMG.logo}" alt="سنتر نصر"><br><img src="${IMG.mo}" alt="مستر محمد نصر"><h2>مستر محمد بيهنيك على فوزك 👏</h2><div class="gifticon">🎁</div><p>دي مكافأتك، اختار لعبة والعب.</p><button id="gift" class="cta">🎮 افتح ألعاب المكافأة</button></div><div class="q offer"><h3>🚀 عرض البشمهندس أحمد نصر لطلبة سنتر نصر</h3><p>مهندس أمن سيبراني ومؤسس Codevia</p><p>✅ 80% تطبيق عملي<br>✅ مشاريع حقيقية<br>✅ فريق بيدعمك<br>✅ تجهيز لسوق العمل</p><p>Python · C++ · Java · Web</p><div class="row"><a class="cta" href="https://202500808-commits.github.io/" target="_blank" rel="noopener">شوف الكورسات والأسعار</a><a href="${wa('يا بشمهندس، أنا طالب من سنتر نصر وعايز أعرف العرض')}" target="_blank" rel="noopener">اسأل عن العرض على واتساب</a></div><p><small>استأذن ولي أمرك قبل الحجز أو الدفع</small></p></div><button id="skip">🎁 ورّيني المكافأة</button>`:''}<button id="song">🎵 ${won?'اسمع أغنيتك تاني':'اسمع التشجيع'}</button>${noor(s>1?'شغل جامد. جاهز للمستوى اللي بعده؟':'جولة كمان وهتعملها.')}<div class="row" style="justify-content:center;margin-top:20px"><button id="again">العب تاني</button><button id="map">المستويات</button></div></div>`;
+  const repObj={v:1,student:save.user.name,grade:save.user.grade||'',gender:save.user.g||'',subject:S.t,unit:(U[ui]&&U[ui].t)||'',score:score,total:qs.length,wrong:(window.roundWrong||[]).slice(0,5),at:new Date().toISOString(),token:save.openToken||''};
+  const repHref=reportLink(repObj);
+  $.innerHTML=`<div class="big"><img class="endlogo" src="${IMG.logo}" alt="سنتر نصر"><div class="stars">${starStr(s)}</div><h1>${won?'Build succeeded ✓':'قربت أوي'}</h1><p>جاوبت ${score} من ${qs.length}</p><p><b>${cheer(save.streak)}</b></p><p class="lyric">${won?esc(lyrics(save.user.name.split(' ')[0],score,S.t)):'ولا يهمك، جولة كمان وهتعملها'}</p>${won?`<div id="prize" class="q prize" hidden><img class="endlogo" src="${IMG.logo}" alt="سنتر نصر"><br><img src="${IMG.mo}" alt="مستر محمد نصر"><h2>مستر محمد بيهنيك على فوزك 👏</h2><div class="gifticon">🎁</div><p>دي مكافأتك، اختار لعبة والعب.</p><button id="gift" class="cta">🎮 افتح ألعاب المكافأة</button></div><div class="q offer"><h3>🚀 عرض البشمهندس أحمد نصر لطلبة سنتر نصر</h3><p>مهندس أمن سيبراني ومؤسس Codevia</p><p>✅ 80% تطبيق عملي<br>✅ مشاريع حقيقية<br>✅ فريق بيدعمك<br>✅ تجهيز لسوق العمل</p><p>Python · C++ · Java · Web</p><div class="row"><a class="cta" href="https://202500808-commits.github.io/" target="_blank" rel="noopener">شوف الكورسات والأسعار</a><a href="${wa('يا بشمهندس، أنا طالب من سنتر نصر وعايز أعرف العرض')}" target="_blank" rel="noopener">اسأل عن العرض على واتساب</a></div><p><small>استأذن ولي أمرك قبل الحجز أو الدفع</small></p></div><button id="skip">🎁 ورّيني المكافأة</button>`:''}<button id="song">🎵 ${won?'اسمع أغنيتك تاني':'اسمع التشجيع'}</button>${noor(s>1?'شغل جامد. جاهز للمستوى اللي بعده؟':'جولة كمان وهتعملها.')}<div class="q rep"><h3>ابعت تقريرك للبشمهندس</h3><p>${esc(save.user.name)} · ${esc(S.t)} · ${esc((U[ui]&&U[ui].t)||"")} · ${score} من ${qs.length}</p><p><small>التقرير فيه الأسئلة اللي غلطت فيها، وبيتبعت لمستر محمد على واتساب.</small></p><a class="cta" id="repbtn" href="${repHref}" target="_blank" rel="noopener">ابعت التقرير للبشمهندس</a></div><div class="row" style="justify-content:center;margin-top:20px"><button id="again">العب تاني</button><button id="map">المستويات</button></div></div>`;
   store();$.querySelector('#song').onclick=sing;const card=$.querySelector('#prize'),skip=$.querySelector('#skip'),show=()=>{if(!card||!card.isConnected||!card.hidden)return;card.hidden=false;skip.hidden=true;card.scrollIntoView({block:'nearest',behavior:'smooth'})};if(skip)skip.onclick=show;Promise.resolve(sing()).then(show,show);if(won)setTimeout(show,8000);$.querySelector('#gift')?.addEventListener('click',arcade);$.querySelector('#again').onclick=()=>play(ui);$.querySelector('#map').onclick=()=>units(K,S)}
  ask()}
 document.addEventListener('click',e=>{if(e.target.closest('.pal'))chat()});
@@ -339,4 +341,23 @@ async function playRoundSong(got){stopSong();if(save.mute)return;const run=songR
  }
  if(run!==songRun)return;
  if(src)await playCapped(src,run,20)}
+</script>
+
+<script>
+/* student report for Mr Mohamed (+20 122 629 0818) */
+const REPORT_PHONE='201226290818';
+function reportLink(o){
+ const lines=[];
+ lines.push('تقرير طالب — سنتر نصر');
+ lines.push('الاسم: '+o.student);
+ if(o.subject)lines.push('المادة: '+o.subject);
+ if(o.unit)lines.push('الوحدة: '+o.unit);
+ lines.push('النتيجة: '+o.score+' من '+o.total);
+ if(o.wrong&&o.wrong.length){lines.push('غلط في:');o.wrong.forEach(w=>lines.push('• '+String(w).slice(0,90)))}
+ lines.push('');
+ lines.push(JSON.stringify(o));
+ let text=lines.join('\n');
+ if(text.length>1700)text=text.slice(0,1700);
+ return 'https://wa.me/'+REPORT_PHONE+'?text='+encodeURIComponent(text);
+}
 </script>

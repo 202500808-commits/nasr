@@ -707,7 +707,7 @@ function totalProgress(){
  return {done,total:allUnits.length,pct:Math.round(done/allUnits.length*100)};
 }
 function renderHome(){
-  paintPhoto();applyTheme(S.gender);homeTab('subjects');loadSubjectUnits();
+  paintPhoto();applyTheme(S.gender);homeTab('subjects');loadSubjectUnits();paintNoor();paintForm();
   const hello=$('#hHello');if(hello)hello.textContent='أهلاً '+(S.name||'')+' 👋';
   $('#hLevel').textContent='سنتر نصر · أولى ثانوي';
   $('#hXp').textContent='⭐ '+(S.xp||0)+' نقطة';
@@ -1509,6 +1509,7 @@ function setAssistant(k){
   const sa=$('#saveAcct');
   if(sa)sa.onclick=()=>{if(saveAccount('nameIn2')){try{playLine('done_1')}catch(e){}show('s-home')}};
   const nb=$('#noorBubble');if(nb)nb.onclick=()=>openChat(true);
+  setTimeout(function(){try{paintNoor();paintForm()}catch(e){}},0);
   const rp=$('#revProgBtn');
   if(rp)rp.onclick=()=>{
     if(typeof allUnits==='undefined'||!allUnits.length){ensureBatches();return}

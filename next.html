@@ -627,7 +627,7 @@ function totalProgress(){
  return {done,total:allUnits.length,pct:Math.round(done/allUnits.length*100)};
 }
 function renderHome(){
-  paintPhoto();applyTheme(S.gender);homeTab('subjects');
+  paintPhoto();applyTheme(S.gender);homeTab('subjects');loadSubjectUnits();
   const hello=$('#hHello');if(hello)hello.textContent='أهلاً '+(S.name||'')+' 👋';
   $('#hLevel').textContent='سنتر نصر · أولى ثانوي';
   $('#hXp').textContent='⭐ '+(S.xp||0)+' نقطة';
@@ -1166,7 +1166,7 @@ function progRotate(token,onExhausted){
   try{
    const a=new Audio(url);winTagPlayer=a;
    const save=()=>{try{localStorage.setItem('nprog',String(idx))}catch(e){}};
-   const good=()=>{if(winTagPlayer===a)winTagPlayer=null;save();if(token===winToken)playWinQueue([winCongrats].filter(Boolean),token)};
+   const good=()=>{if(winTagPlayer===a)winTagPlayer=null;save();if(token===winToken)playWinQueue([],token)};
    const bad=()=>{if(winTagPlayer===a)winTagPlayer=null;tryAt(k+1)};
    a.onended=good;a.onerror=bad;capSong(a,good);
    a.play().then(save).catch(bad);
@@ -1186,7 +1186,7 @@ function ruleRotate(files,token,key,onExhausted){
   try{
    const a=new Audio(url);winTagPlayer=a;
    const save=()=>{try{localStorage.setItem('nrule:'+key,String(idx))}catch(e){}};
-   const good=()=>{if(winTagPlayer===a)winTagPlayer=null;save();if(token===winToken)playWinQueue([winCongrats].filter(Boolean),token)};
+   const good=()=>{if(winTagPlayer===a)winTagPlayer=null;save();if(token===winToken)playWinQueue([],token)};
    const bad=()=>{if(winTagPlayer===a)winTagPlayer=null;tryAt(k+1)};
    a.onended=good;a.onerror=bad;capSong(a,good);
    a.play().then(save).catch(bad);
@@ -1219,7 +1219,7 @@ function playFirst(urls,token,onFail){
  if(!url){console.warn('win audio: no playable file left, falling back to the name song');onFail();return}
  let settled=false, watchdog=0;
  const finish=()=>{if(settled)return;settled=true;if(watchdog){clearTimeout(watchdog);watchdog=0}};
- const ok=()=>{if(settled)return;finish();if(token===winToken)playWinQueue([winCongrats].filter(Boolean),token)};
+ const ok=()=>{if(settled)return;finish();if(token===winToken)playWinQueue([],token)};
  const bad=()=>{if(settled)return;finish();if(token===winToken)playFirst(urls,token,onFail)};
  const a=playUrlSafe(url,token,ok,bad);
  const armed=()=>{const dur=isFinite(a.duration)&&a.duration>0?a.duration:20;
@@ -1267,7 +1267,7 @@ function playWinSound(subject){
    progRotate(token,nameSong);return;
   }
   const track=(full&&got>=5)?full:'';
-  if(track){playWinQueue([track,winCongrats].filter(Boolean),token);return}
+  if(track){playWinQueue([track].filter(Boolean),token);return}
   nameSong();
  };
  const start=()=>{
@@ -1459,13 +1459,17 @@ function subjectRows(){
   const covered=new Set(extra.map(r=>r.subjectId));
   return DATA.other.filter(r=>!covered.has(r.subjectId)).concat(extra);
 }
-const SUBJECT_LEVELS={__prog:13,Math:2,Science:2,Arabic:1,Philosophy:2,English1:5,History:1,Islamic:1,Christian:1,French1:1,French2:1,German2:1,Italian2:1,English2:1,Spanish2:1};
+const SUBJECT_LEVELS={__prog:13,Math:4,Science:2,Arabic:3,Philosophy:2,English1:7,History:2,Islamic:2,Christian:2,French1:1,French2:2,German2:2,Italian2:1,English2:2,Spanish2:2};
+let subjectUnits=null,unitsAsked=false;
+function loadSubjectUnits(){
+  if(unitsAsked)return;unitsAsked=true;
+  fetch('data/subjects.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(j&&j.units){subjectUnits=j.units;if(j.prog)SUBJECT_LEVELS.__prog=j.prog;renderSubjects()}
+  }).catch(()=>{});
+}
 function subjectLevels(id){
-  if(id==='__prog')return (typeof allUnits!=='undefined'&&allUnits.length)?allUnits.length:13;
-  if((DATA.batches||[]).length){
-    const n=DATA.batches.filter(b=>Array.isArray(b)&&b.some(r=>r&&r.subjectId===id)).length;
-    if(n)return n;
-  }
+  if(id==='__prog')return (typeof allUnits!=='undefined'&&allUnits.length)?allUnits.length:(SUBJECT_LEVELS.__prog||13);
+  if(subjectUnits&&subjectUnits[id])return subjectUnits[id].length;
   return SUBJECT_LEVELS[id]||1;
 }
 
@@ -1657,6 +1661,19 @@ function openChat(show){
   const bbtn=$('#boardBtn');
   if(bbtn)bbtn.addEventListener('click',()=>{setTimeout(()=>show('s-board'),0)});
   chatFab();
+})();
+
+/* congrats first, then the song */
+(function(){
+ const orig=playWinSound;
+ playWinSound=function(subject){
+  if(!S.sound)return;
+  stopWinAudio();
+  const token=winToken;
+  const then=()=>{if(token===winToken)orig(subject)};
+  if(winCongrats)playUrlSafe(winCongrats,token,then,then);
+  else then();
+ };
 })();
 
 /* ---------- boot ---------- */

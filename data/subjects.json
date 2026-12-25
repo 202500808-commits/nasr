@@ -1,0 +1,67 @@
+{
+"prog": 13,
+"units": {
+"Math": [
+"الجبر والعلاقات والدوال",
+"التشابه",
+"التناسب في المثلث",
+"حساب المثلثات"
+],
+"Science": [
+"النظام البيئي المائي",
+"الغلاف الجوي"
+],
+"Arabic": [
+"قيم عربية",
+"التسامح والسلام",
+"العلم والأخلاق"
+],
+"Philosophy": [
+"الفلسفة",
+"المنطق"
+],
+"English1": [
+"Egypt’s Heritage",
+"Hands Help, Hearts Care",
+"Truth Vs. Lies",
+"Save and Shine",
+"Using Technology at Schools",
+"Job Hunting",
+"The Old Man and the Sea"
+],
+"History": [
+"مدخل لدراسة حضارة مصر والعالم القديم",
+"حضارة مصر القديمة"
+],
+"Islamic": [
+"إيمان وإحسان",
+"الدين المعاملة"
+],
+"Christian": [
+"العقيدة",
+"تاريخ الكنيسة"
+],
+"French1": [
+"Voyager autrement"
+],
+"French2": [
+"Le Club de ma classe",
+"Le Club des artistes"
+],
+"German2": [
+"Guten Tag. Mein Name ist ...",
+"Familie und Freunde"
+],
+"Italian2": [
+"Il ragazzo o la ragazza?"
+],
+"English2": [
+"Back to School",
+"Daily Routine and Healthy Life"
+],
+"Spanish2": [
+"¡Hola!",
+"Mi escuela"
+]
+}
+}

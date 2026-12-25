@@ -1,4 +1,4 @@
-const CACHE='nasr-v7';
+const CACHE='nasr-v8';
 const SHELL=['./','./index.html','./update.js','./manifest.webmanifest','./manifest-claude.webmanifest','./img/icon-192.png','./img/icon-512.png','./img/icon-maskable-512.png','./img/teacher.jpg','./audio/win_tracks/config.json'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
@@ -20,11 +20,16 @@ self.addEventListener('fetch',e=>{
    return r;
  }).catch(()=>null);
  if(req.mode==='navigate'||/\/index\.html$/.test(p)){
-  e.respondWith(netFirst()
-   .then(r=>r||caches.match(req))
-   .then(r=>r||caches.match(p))
-   .then(r=>r||caches.match('./index.html'))
-   .then(r=>r||new Response('<!doctype html><meta charset="utf-8"><title>سنتر نصر</title><p style="font-family:sans-serif;padding:24px;direction:rtl">افتح اللعبة مرة واحدة وانت متصل بالنت عشان تشتغل من غير نت.</p>',{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}})));
+  /* open instantly from the copy on the phone, refresh it in the background */
+  e.respondWith((async()=>{
+   const cached=(await caches.match(req))||(await caches.match(p))||(await caches.match('./index.html'));
+   const net=fresh(req.url).then(r=>{
+     if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp)).catch(()=>{})}
+     return r;
+   }).catch(()=>null);
+   if(cached){net;return cached}
+   return (await net)||new Response('<!doctype html><meta charset="utf-8"><title>سنتر نصر</title><p style="font-family:sans-serif;padding:24px;direction:rtl">افتح اللعبة مرة واحدة وانت متصل بالنت عشان تشتغل من غير نت.</p>',{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}});
+  })());
   return;
  }
  if(/\/audio\/(?:win_tracks\/config|name_songs\/index)\.json$/.test(p)){

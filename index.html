@@ -19,7 +19,7 @@
 <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)" href="img/splash-1536x2048.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/app-icon-192.png">
 <style>html{background:#0b1117}html[data-g="girl"]{background:#180f22}</style>
-<title>Nasr Islands</title>
+<title>Islands Nasr</title>
 <meta name="claude:search" content="منصة مذاكرة وبرمجة للبشمهندس أحمد نصر بشكل محرر كود. الطالب يختار مادة أو كورس، يحل أسئلة، يشوف المصدر والشرح، ويتواصل مع المهندس.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -82,7 +82,7 @@ a{color:var(--cyan);font-weight:800}
     <span class="sp-code sp-c4">01</span>
     <span class="sp-code sp-c5">if</span>
   </div>
-  <div class="sp-name" dir="ltr">Nasr Islands</div>
+  <div class="sp-name" dir="ltr">Islands Nasr</div>
   <div class="sp-bar"><i></i></div>
 </div>
 <script>
@@ -107,7 +107,7 @@ let ac;function tune(ns){if(save.mute)return;try{ac=ac||new(window.AudioContext|
 function confetti(n){for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.textContent=['{ }','</>',';','=>'][i%4];c.style.cssText=`left:${Math.random()*100}vw;color:${['#ffc857','#ff6b81','#3ee089','#5fe8e0'][i%4]};animation-delay:${Math.random()*.4}s`;document.body.append(c);setTimeout(()=>c.remove(),2200)}}
 const noor=(txt,extra='')=>`<div class="noor"><button class="pal" aria-label="اتكلم معايا">${face(pal())}</button><div class="say"><div id="say" aria-live="polite">${txt}</div>${extra}</div></div>`;
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-function nav(cur){return `<div class="top"><button id="back">→ رجوع</button><h1 class="brand" dir="ltr"><img src="${IMG.logo}" alt="سنتر نصر">Nasr Islands</h1><button id="m" aria-label="الصوت">${save.mute?'🔇':'🔊'}</button></div><nav class="row">${[['courses','الكورسات'],['subs','المواد'],['reg','حسابي'],['teacher','البشمهندس']].map(([k,l])=>`<button data-go="${k}" class="${k===cur?'on':''}">${l}</button>`).join('')}</nav>`}
+function nav(cur){return `<div class="top"><button id="back">→ رجوع</button><h1 class="brand" dir="ltr"><img src="${IMG.logo}" alt="سنتر نصر">Islands Nasr</h1><button id="m" aria-label="الصوت">${save.mute?'🔇':'🔊'}</button></div><nav class="row">${[['courses','الكورسات'],['subs','المواد'],['reg','حسابي'],['teacher','البشمهندس']].map(([k,l])=>`<button data-go="${k}" class="${k===cur?'on':''}">${l}</button>`).join('')}</nav>`}
 function wire(){$.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));const m=$.querySelector('#m');if(m)m.onclick=()=>{save.mute=!save.mute;if(save.mute&&window.speechSynthesis)speechSynthesis.cancel();store();go(here)}}
 function go(k){stopSong();here=k;theme();if(save.user)day();if(!save.user?.g&&k!=='teacher')return reg(true);({subs:()=>list('subs'),courses:()=>list('courses'),reg:()=>reg(false),teacher}[k]||(()=>list('courses')))()}
 function home(){go(here)}
@@ -227,7 +227,7 @@ async function greet(){if(save.mute||!save.user)return;stopSong();const run=song
 function theme(){document.documentElement.dataset.g=save.user?.g||'boy'}
 const pal=()=>save.user?.pal==='girl'?'girl':'boy',palName=()=>pal()==='girl'?'نورا':'نور';
 function face(p){const c=p==='girl'?'#ff8fd0':'#3ee089';return `<svg viewBox="0 0 80 90" aria-hidden="true">${p==='girl'?'<path d="M8 76Q2 20 40 16t32 60q-10-6-10-20H18q0 14-10 20" fill="#8b5cf6"/><path d="M54 14l12-8v16zM54 14l-12-8v16z" fill="#ff8fd0"/>':'<path d="M40 22V8" stroke="#5fe8e0" stroke-width="4"/><circle cx="40" cy="8" r="6" fill="#3ee089"/>'}<rect x="12" y="24" width="56" height="50" rx="${p==='girl'?25:14}" fill="#1a2a38" stroke="${c}" stroke-width="4"/><circle cx="29" cy="46" r="6" fill="#5fe8e0"/><circle cx="51" cy="46" r="6" fill="#5fe8e0"/><path d="M29 61q11 9 22 0" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/></svg>`}
-const hero=()=>`<div class="hero"><h2 class="game" dir="ltr">Nasr Islands</h2><img class="me" src="${IMG.me}" alt="Eng. Ahmed Nasr"><div class="shade"><img class="logo" src="${IMG.logo}" alt="سنتر نصر"><h2 dir="ltr">Eng. Ahmed Nasr</h2><p dir="ltr" class="role">Cyber Security Engineer · Founder of Codevia</p><p>برمجة عملي ٨٠٪ ومتابعة لكل طالب.</p><a class="cta" href="${wa('السلام عليكم يا بشمهندس، عايز أشترك في كورس البرمجة')}" target="_blank" rel="noopener">احجز كورس البرمجة على واتساب</a></div></div>`;
+const hero=()=>`<div class="hero"><h2 class="game" dir="ltr">Islands Nasr</h2><img class="me" src="${IMG.me}" alt="Eng. Ahmed Nasr"><div class="shade"><img class="logo" src="${IMG.logo}" alt="سنتر نصر"><h2 dir="ltr">Eng. Ahmed Nasr</h2><p dir="ltr" class="role">Cyber Security Engineer · Founder of Codevia</p><p>برمجة عملي ٨٠٪ ومتابعة لكل طالب.</p><a class="cta" href="${wa('السلام عليكم يا بشمهندس، عايز أشترك في كورس البرمجة')}" target="_blank" rel="noopener">احجز كورس البرمجة على واتساب</a></div></div>`;
 const MO_PHONE='01226290818'; /* رقم مستر محمد نصر — بدّله من هنا وبس */
 const MO_WA='https://wa.me/201226290818?text='+encodeURIComponent('السلام عليكم يا مستر محمد');
 const founder=()=>`<div class="tcard mo"><img src="${IMG.mo}" alt="مستر محمد نصر"><h3>مستر محمد نصر</h3><p class="role">مؤسس سنتر نصر · معلم فيزياء · أكثر من ٣٠ سنة خبرة</p><p>مستر محمد هو اللي بدأ سنتر نصر، وبيشرح الفيزياء لأكتر من ٣٠ سنة. بيقف جنب كل طالب وبيتابع مستواه بنفسه، وكل جوايز اللعبة دي بتوصل من إيده.</p><div class="row"><a class="wa" href="tel:${MO_PHONE}"><span dir="ltr">${MO_PHONE}</span></a><a class="wa" href="${MO_WA}" target="_blank" rel="noopener">واتساب مستر محمد</a></div></div>`;

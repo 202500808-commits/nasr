@@ -62,7 +62,7 @@ button[aria-pressed=true]{border-color:var(--accent);color:var(--ink);background
 </head><body><div id="shell"><header><div class="work-title" dir="ltr"><span class="logo">&lt;/&gt;</span><a href="./"><b>سنتر نصر</b></a><span>/ study-workspace</span></div><div class="fileline" dir="ltr"><b><span>JS</span>teacher.js</b></div></header><main><p id="msg" class="status" role="status" aria-live="polite"></p>
 <section id="login" data-screen class="intro"><h1>صفحة المدرّس</h1><p class="privacy">الصفحة دي للمدرّس بس. تسجيل الدخول مطلوب عشان تشوف أسماء الطلبة والنتايج والتقارير.</p><form class="card" id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label for="passcode">كلمة السر</label><input id="passcode" type="password" autocomplete="current-password" required><button class="primary wide" type="submit">دخول</button></form><a class="button" href="./">رجوع إلى Nasr</a></section>
 <section id="teacher" data-screen hidden><div class="row spread"><h1>صفحة المدرّس</h1><button id="logout" type="button">خروج</button></div><nav class="tabs" role="tablist" id="tabs"><button type="button" role="tab" id="tabStudents" aria-selected="true">الطلبة</button><button type="button" role="tab" id="tabReports" aria-selected="false">التقارير<span class="badge" id="badgeReports" hidden></span></button><button type="button" role="tab" id="tabFeedback" aria-selected="false">الآراء<span class="badge" id="badgeFeedback" hidden></span></button><button type="button" role="tab" id="tabFiles" aria-selected="false">الملفات</button><button type="button" role="tab" id="tabTeachers" aria-selected="false">المدرّسون</button><button type="button" role="tab" id="tabClasses" aria-selected="false">الفصول</button><button type="button" role="tab" id="tabContent" aria-selected="false">المحتوى</button></nav>
-<section id="paneStudents" data-pane><div class="card"><h2>الطلبة</h2><div class="statstrip" id="statStrip"></div><input id="sSearch" type="search" placeholder="دوّر بالاسم أو الكود" aria-label="بحث بالاسم"><div class="chips" id="sFilters"><button type="button" data-f="all" aria-pressed="true">الكل</button><button type="button" data-f="played">لعبوا</button><button type="button" data-f="registered">سجّلوا وملعبوش</button><button type="button" data-f="quit">قفلوا في النص</button><button type="button" data-f="reports">عندهم تقارير</button><button type="button" data-f="feedback">قالوا رأيهم</button><button type="button" data-f="mine" id="sMine" aria-pressed="false" title="يخفي الطلبة اللي علّمت عليهم إنهم على جهازك">استبعد جهازي</button></div><div class="row" style="margin:6px 0 4px"><button type="button" id="sRefresh">حدّث</button><span id="sCount" class="tiny"></span></div><p class="tiny">اضغط على أي طالب تشوف تقدّمه، محاولاته، تقاريره وآراءه. «قفلوا في النص» = بدأ مستوى ومكمّلوش.</p><div id="studentsList"></div></div></section>
+<section id="paneStudents" data-pane><div class="card"><h2>الطلبة</h2><div class="statstrip" id="statStrip"></div><input id="sSearch" type="search" placeholder="دوّر بالاسم أو الكود" aria-label="بحث بالاسم"><div class="chips" id="sFilters"><button type="button" data-f="all" aria-pressed="true">الكل</button><button type="button" data-f="played">لعبوا</button><button type="button" data-f="registered">سجّلوا وملعبوش</button><button type="button" data-f="quit">قفلوا في النص</button><button type="button" data-f="reports">عندهم تقارير</button><button type="button" data-f="feedback">قالوا رأيهم</button></div><div class="row" style="margin:6px 0 4px"><button type="button" id="sRefresh">حدّث</button><span id="sCount" class="tiny"></span></div><p class="tiny">اضغط على أي طالب تشوف تقدّمه، محاولاته، تقاريره وآراءه. «قفلوا في النص» = بدأ مستوى ومكمّلوش.</p><div class="card" id="deviceCard" style="background:var(--base)"><h3 style="font-size:14px;margin:0 0 6px">أجهزتي</h3><p class="tiny" style="margin:0 0 6px">الجهاز اللي فاتح الصفحة دي ليه كود ثابت. لو استبعدته، أي طالب يسجّل من الجهاز ده مش هيظهر في قائمة الطلبة ولا في الأرقام. عشان تضيف جهاز تاني، افتح الصفحة دي عليه واضغط «استبعد الجهاز ده» مرة واحدة.</p><div class="tiny">كود الجهاز ده: <span class="mono" id="deviceId" dir="ltr">—</span></div><div class="chips" style="margin-top:6px"><button type="button" id="devExclude">استبعد الجهاز ده</button></div><div id="devicesList"></div></div><div id="studentsList"></div></div></section>
 <section id="paneReports" data-pane hidden><div class="card"><h2>تقارير الطلبة</h2><p class="privacy">التقرير اللي الطالب بيبعته للبشمهندس بعد ما يخلص المستوى، بيوصل هنا: المادة، الوحدة، الدرجة، والأسئلة اللي غلط فيها.</p><div class="chips"><button type="button" data-r="new" aria-pressed="true">الجديد</button><button type="button" data-r="all" aria-pressed="false">الكل</button><button type="button" id="repRefresh">حدّث</button></div><div id="reportsList"></div></div></section>
 <section id="paneFeedback" data-pane hidden><div class="card"><h2>آراء الطلبة</h2><p class="privacy">اللي الطلبة كتبوه عن اللعبة والسنتر. أول ما أي طالب يكتب رأيه جوه اللعبة بيظهر هنا باسمه ووقته، ولو كتب رأيه قبل ما يسجّل اسمه بيظهر «زائر مش مسجّل».</p><div class="chips"><button type="button" data-fb="new" aria-pressed="true">الجديد</button><button type="button" data-fb="all" aria-pressed="false">الكل</button><button type="button" id="fbRefresh">حدّث</button></div><div id="feedbackList"></div></div></section>
 <section id="paneFiles" data-pane hidden><div class="card"><h2>ملفات المواد</h2><p class="privacy">ارفع ملف شرح أو مراجعة لأي مادة، أو ملف أسئلة. الملفات دي بتظهر للطالب جوه اللعبة تحت المادة.</p><label for="fSubject">المادة</label><select id="fSubject"></select><label for="fKind">نوع الملف</label><select id="fKind"><option value="revision">شرح / مراجعة (PDF أو صورة)</option><option value="questions">ملف أسئلة (CSV أو JSON)</option></select><label for="fTitle">اسم يظهر للطالب</label><input id="fTitle" placeholder="مثال: مراجعة الوحدة الأولى"><div class="drop"><input id="fFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.csv,.json,.txt,.doc,.docx"><p class="tiny">أقصى حجم ٢٥ ميجا. ملفات الأسئلة لازم تكون CSV أو JSON بشكل القالب.</p><button type="button" id="fTemplate">نزّل قالب الأسئلة</button></div><div id="fPreview"></div><button type="button" class="primary wide" id="fUpload" disabled>ارفع الملف</button><div id="filesList"></div></div></section>
@@ -83,7 +83,7 @@ const safeStore=(s,k,v)=>{try{if(v===undefined)return s.getItem(rk(k));if(v===nu
 const getStorage=()=>{try{return JSON.parse(localStorage.getItem('nasr.sec1.v1')||'{}')}catch(e){return{}}};
 if(getStorage().gender==='girl')document.body.classList.add('theme-girl');
 const msg=(t,error=false)=>{$('#msg').textContent=t||'';$('#msg').classList.toggle('error',!!error);};
-const rpcNames=new Set(['teacher_access','create_class','rotate_link','list_classes','join_info','join','class_status','start','finish','class_board','teacher_board','teacher_open_progress','teacher_roster','teacher_content_list','teacher_content_save','teacher_content_delete','teacher_files','teacher_file_save','teacher_file_delete','teacher_questions','teacher_questions_import','teacher_question_delete','teacher_admins','teacher_admin_add','teacher_admin_remove','teacher_reports','teacher_report_seen','teacher_feedback','teacher_feedback_seen','teacher_students','teacher_student','teacher_stats','teacher_file_upload','file_get']);
+const rpcNames=new Set(['teacher_access','create_class','rotate_link','list_classes','join_info','join','class_status','start','finish','class_board','teacher_board','teacher_open_progress','teacher_roster','teacher_content_list','teacher_content_save','teacher_content_delete','teacher_files','teacher_file_save','teacher_file_delete','teacher_questions','teacher_questions_import','teacher_question_delete','teacher_admins','teacher_admin_add','teacher_admin_remove','teacher_reports','teacher_report_seen','teacher_feedback','teacher_feedback_seen','teacher_students','teacher_student','teacher_stats','teacher_file_upload','file_get','teacher_devices','teacher_device_exclude','teacher_device_include','teacher_exclude_student']);
 const req=async(path,data,jwt='')=>{if(!CFG.url||!CFG.key)throw Error('not_ready');
  const r=await fetch(CFG.url+path,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',apikey:CFG.key,...(jwt?{Authorization:'Bearer '+jwt}:{})},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
  let j;try{j=await r.json()}catch(e){};if(!r.ok)throw Error(j?.message||j?.error_description||'request_failed');return j;
@@ -164,11 +164,16 @@ function startEdit(r){$('#cKind').value=r.kind;$('#cBody').value=r.body||'';$('#
 
 async function moveContent(i,dir){const j=i+dir;if(j<0||j>=contentRows.length)return;const arr=contentRows.slice();const t=arr[i];arr[i]=arr[j];arr[j]=t;
  try{for(let k=0;k<arr.length;k++){const r=arr[k];await teacher('teacher_content_save',{p_id:r.id,p_kind:r.kind,p_body:r.body||'',p_url:r.url||'',p_sort:(k+1)*10,p_active:r.is_active!==false})}await loadContent()}catch(e){handleTeacherError(e)}}
-const MINE_KEY='nasr.classroom.mine';
-const readMine=()=>{try{const a=JSON.parse(localStorage.getItem(MINE_KEY)||'[]');return new Set(Array.isArray(a)?a:[])}catch(e){return new Set()}};
-const writeMine=s=>{try{localStorage.setItem(MINE_KEY,JSON.stringify([...s]))}catch(e){}};
-let mineSetRows=readMine(),hideMine=false,studentsRows=[],studentsFilter='all',studentOpen=null,stats={};
-function toggleMine(id){if(mineSetRows.has(id))mineSetRows.delete(id);else mineSetRows.add(id);writeMine(mineSetRows);paintStudents();}
+let studentsRows=[],studentsFilter='all',stats={},devices=[];
+const DEVKEY='nasr.device.id';
+function deviceId(){try{let v=localStorage.getItem(DEVKEY);if(!v||!/^dv_[a-f0-9]{16,40}$/.test(v)){const a=crypto.getRandomValues(new Uint8Array(16));v='dv_'+[...a].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem(DEVKEY,v)}return v}catch(e){return 'dv_unknown'}}
+function deviceLabel(){const u=navigator.userAgent||'';const t=/iPhone/.test(u)?'آيفون':/iPad/.test(u)?'آيباد':/Android/.test(u)?'أندرويد':/Windows/.test(u)?'ويندوز':/Mac/.test(u)?'ماك':'جهاز';return t+' · '+window.innerWidth+'px'}
+$('#devExclude').onclick=async()=>{const id=deviceId();if(!confirm('تستبعد الجهاز ده؟ أي طالب يسجّل منه مش هيظهر في القائمة.'))return;try{await teacher('teacher_device_exclude',{p_device_id:id,p_label:deviceLabel()});await loadDevices();await loadStudents();msg('الجهاز اتستبعد: '+id)}catch(e){const m=e.message||'';msg(/invalid_device/.test(m)?'كود الجهاز مش مقروء. جرّب تحدّث الصفحة.':'مش قادرين نستبعد الجهاز دلوقتي.',true)}};
+async function loadDevices(){try{const out=await teacher('teacher_devices');devices=(out&&out.list)||[];paintDevices()}catch(e){}}
+function paintDevices(){const host=$('#devicesList');if(!host)return;const idEl=$('#deviceId');if(idEl)idEl.textContent=deviceId();host.replaceChildren();
+ if(!devices.length){host.append(E('p','مفيش أجهزة مستبعدة لسه.','tiny'));return}
+ for(const d of devices){const row=E('div',null,'adminrow');const who=E('div',null,'who');who.append(E('div',d.label||'جهاز مستبعد'),E('small',d.device_id),E('small','طلبة متخفيين: '+(d.students||0)+' · من '+AR_D(d.created)));row.append(who);
+  const b=E('button','شيل الاستبعاد');b.type='button';b.onclick=async()=>{try{await teacher('teacher_device_include',{p_device_id:d.device_id});await loadDevices();await loadStudents();msg('الجهاز رجع عادي.')}catch(e){handleTeacherError(e)}};row.append(b);host.append(row)}}
 
 function paintStats(){
  const host=$('#statStrip');if(!host)return;host.replaceChildren();
@@ -187,7 +192,6 @@ function paintStudents(){
  const host=$('#studentsList');if(!host)return;
  const q=($('#sSearch').value||'').trim().toLowerCase();
  const rows=studentsRows.filter(r=>{
-  if(hideMine&&mineSetRows.has(r.id))return false;
   if(studentsFilter==='played'&&!(r.attempts>0))return false;
   if(studentsFilter==='registered'&&(r.attempts>0))return false;
   if(studentsFilter==='quit'&&!(r.open_attempts>0))return false;
@@ -217,8 +221,8 @@ function paintStudents(){
   if(r.open_attempts>0)meta.append(E('span','قفل في النص','chip warn'));
   if(r.reports>0)meta.append(E('span','تقارير '+r.reports,'chip good'));
   if(r.feedback>0)meta.append(E('span','رأي '+r.feedback,'chip good'));
-  const mk=E('button',mineSetRows.has(r.id)?'جهازي ✓':'ده جهازي','mine'+(mineSetRows.has(r.id)?' on':''));mk.type='button';
-  mk.onclick=ev=>{ev.stopPropagation();toggleMine(r.id)};
+  const mk=E('button','ده جهازي','mine');mk.type='button';
+  mk.onclick=async ev=>{ev.stopPropagation();if(!confirm('تستبعد الطالب ده من قائمة الطلبة والأرقام؟'))return;try{await teacher('teacher_exclude_student',{p_id:r.id,p_excluded:true});await loadStudents();await loadDevices();msg('الطالب اتستبعد من القائمة.')}catch(e){handleTeacherError(e)}};
   meta.append(mk);
   b.append(meta);head.append(av,b);box.append(head);
   const detail=E('div',null,'detail');detail.hidden=true;box.append(detail);
@@ -290,7 +294,7 @@ function paintReports(){
  }
 }
 async function openStudentById(id){
- setTab('Students');studentsFilter='all';hideMine=false;$('#sMine').setAttribute('aria-pressed','false');
+ setTab('Students');studentsFilter='all';
  document.querySelectorAll('#sFilters button[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f==='all')));
  $('#sSearch').value='';
  if(!studentsRows.length)await loadStudents();else paintStudents();
@@ -498,7 +502,7 @@ let filesInit=false;
 function setTab(name){
  for(const p of document.querySelectorAll('[data-pane]'))p.hidden=(p.id!=='pane'+name);
  for(const t of TABS){const el=$('#'+t[1]);if(el)el.setAttribute('aria-selected',String(t[0]===name))}
- if(name==='Students')loadStudents().catch(()=>{});
+ if(name==='Students'){loadStudents().catch(()=>{});loadDevices().catch(()=>{})}
  else if(name==='Reports')loadReports().catch(()=>{});
  else if(name==='Feedback')loadFeedback().catch(()=>{});
  else if(name==='Files'){if(!filesInit){initFileSubjects();filesInit=true}loadFiles().catch(()=>{})}
@@ -510,7 +514,6 @@ for(const t of TABS){const el=$('#'+t[1]);if(el)el.onclick=()=>setTab(t[0])}
 $('#sSearch').oninput=()=>paintStudents();
 $('#sRefresh').onclick=()=>{loadStudents().catch(()=>{});loadStats()};
 document.querySelectorAll('#sFilters button[data-f]').forEach(b=>{b.onclick=()=>{
- if(b.dataset.f==='mine'){hideMine=!hideMine;b.setAttribute('aria-pressed',String(hideMine));paintStudents();return}
  studentsFilter=b.dataset.f;
  document.querySelectorAll('#sFilters button[data-f]').forEach(x=>{if(x.dataset.f!=='mine')x.setAttribute('aria-pressed',String(x.dataset.f===studentsFilter))});
  paintStudents();

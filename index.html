@@ -128,8 +128,8 @@ document.addEventListener('click',e=>{if(e.target.id==='stest')soundTest()});
 function teacher(){const log=Object.entries(save.log),rep='تقرير الطالب: '+(save.user?.name||'بدون اسم')+'\n'+log.map(([k,v])=>k+': '+v).join('\n');
  $.innerHTML=(save.user?nav('teacher'):'<div class="row"><button data-go="reg">رجوع</button></div>')+`<div class="tcard"><img src="${IMG.me}" alt="Eng. Ahmed Nasr"><h3 dir="ltr">Eng. Ahmed Nasr</h3><p class="role">مهندس أمن سيبراني · مؤسس Codevia</p><p>أنا أول مدرس معاك هنا. بشرح البرمجة من الصفر وبتابع كل طالب بنفسي، ولو وقفت في حاجة ابعتها لي على واتساب في أي وقت.</p><a class="wa" href="${wa('السلام عليكم يا بشمهندس')}" target="_blank" rel="noopener">كلّمني على واتساب</a></div>${founder()}<div class="tcard feats"><h3>ليه تلعب هنا؟</h3><ul><li>كل المنهج في مكان واحد، وأسئلة من كتاب الوزارة لكل مادة.</li><li>نور ونورا معاك خطوة بخطوة، ويفكروك بالفكرة لو نسيتها.</li><li>مراجعة المادة كلها في جولة واحدة قبل الامتحان.</li><li>مكافآت وألعاب تكسبها لما تحل صح، ومستر محمد بيسلّم الجوايز بنفسه.</li><li>كل مادة فيها أكتر من مدرس، فلو حاجة مش واضحة مش هتوقف: تلاقي مدرس تاني يشرحها.</li></ul></div><div class="q"><h3>نتايج الجهاز ده</h3>${log.length?log.map(([k,v])=>`<p>${k}: <b>${v}</b></p>`).join(''):'<p>لسه مفيش نتايج.</p>'}<h3>آخر الأخطاء</h3>${save.wrong.length?save.wrong.map(w=>`<p dir="auto">• ${w}</p>`).join(''):'<p>مفيش.</p>'}${log.length?`<p><a href="${wa(rep)}" target="_blank" rel="noopener">ابعت التقرير للبشمهندس</a></p>`:''}</div><p><small>دي نسخة تجريبية: نتايج كل الطلبة في مكان واحد محتاجة سيرفر ودخول بكلمة سر.</small></p>`;wire()}
 let timer;
-function arcade(){stopSong();clearInterval(timer);$.innerHTML=`<div class="top"><button id="bk">رجوع للمستويات</button></div><h2>مكافأتك يا بطل 🎁</h2><div class="map"><button class="isle" data-g="bugs"><b>صيّاد الـ Bugs - سنتر نصر</b>اصطاد أكبر عدد في 20 ثانية</button><button class="isle" data-g="memory"><b>ذاكرة الأكواد - سنتر نصر</b>طابق الرموز المتشابهة</button><button class="isle" data-g="simon"><b>كرر الكود - سنتر نصر</b>احفظ الترتيب وكرره</button><button class="isle" data-g="cars"><b>عربيات - سنتر نصر</b>نط بين الحارات وابعد عن العربيات 30 ثانية</button><button class="isle" data-g="bikes"><b>متسكلات - سنتر نصر</b>دوس تنط فوق العوائق وكمّل</button><button class="isle" data-g="fish"><b>صياد المواد - سنتر نصر</b>اصطاد مواد المادة اللي بتذاكرها</button></div>`;
- $.querySelector('#bk').onclick=()=>units(K,S);const G={bugs,memory,simon,cars,bikes,fish};$.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>G[b.dataset.g]())}
+function arcade(){stopSong();clearInterval(timer);$.innerHTML=`<div class="top"><button id="bk">رجوع للمستويات</button></div><h2>مكافأتك يا بطل 🎁</h2><div class="map"><button class="isle" data-g="bugs"><b>صيّاد الـ Bugs - سنتر نصر</b>اصطاد أكبر عدد في 20 ثانية</button><button class="isle" data-g="memory"><b>ذاكرة الأكواد - سنتر نصر</b>طابق الرموز المتشابهة</button><button class="isle" data-g="simon"><b>كرر الكود - سنتر نصر</b>احفظ الترتيب وكرره</button><button class="isle" data-g="cars"><b>عربيات - سنتر نصر</b>نط بين الحارات وابعد عن العربيات 30 ثانية</button><button class="isle" data-g="bikes"><b>متسكلات - سنتر نصر</b>دوس تنط فوق العوائق وكمّل</button><button class="isle" data-g="fish"><b>صياد المواد - سنتر نصر</b>اصطاد مواد المادة اللي بتذاكرها</button><button class="isle" data-g="nums"><b>سباق الأرقام - سنتر نصر</b>حل أسرع ما يمكن في 20 ثانية</button></div>`;
+ $.querySelector('#bk').onclick=()=>units(K,S);const G={bugs,memory,simon,cars,bikes,fish,nums};$.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>G[b.dataset.g]())}
 function stage(title,cells,cols){clearInterval(timer);$.innerHTML=`<div class="top"><button id="bk">الألعاب</button><b id="info" aria-live="polite"></b></div><h2>${title} - سنتر نصر</h2><div class="grid" style="grid-template-columns:repeat(${cols},1fr)">${'<button class="cell"></button>'.repeat(cells)}</div><div class="row"><button id="rs">العب تاني</button></div>`;$.querySelector('#bk').onclick=arcade;return{c:[...$.querySelectorAll('.cell')],info:$.querySelector('#info'),rs:$.querySelector('#rs')}}
 function bugs(){const g=stage('صيّاد الـ Bugs',9,3);let t=20,p=0,at=-1;g.rs.onclick=bugs;
  const show=()=>{g.info.textContent=`⏱ ${t}  |  🐞 ${p}`},move=()=>{if(at>=0)g.c[at].textContent='';at=(at+1+(Math.random()*8|0))%9;g.c[at].textContent='🐞'};
@@ -358,6 +358,12 @@ html[data-g="girl"] .sp-name{color:#ffb6dd;text-shadow:0 0 14px rgba(255,143,208
 html[data-g="girl"] .sp-bar i{background:linear-gradient(90deg,#ff8fd0,#5fe8e0)}
 html[data-g="girl"] .sp-code{color:#ffb6dd;text-shadow:0 0 9px rgba(255,143,208,.8)}
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+.numbox{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px}
+.numq{font:800 2rem "JetBrains Mono",ui-monospace,monospace;color:#7cf0bb;text-shadow:0 0 14px rgba(62,224,137,.5);direction:ltr}
+.numopts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.numbtn{min-width:74px;font:800 1.15rem "JetBrains Mono",monospace;padding:12px 16px}
+.numbtn.ok{background:#3ee089;color:#08120c}
+.numbtn.no{background:#7a2430;color:#ffd9dd}
 </style>
 <script>
 (function(){
@@ -537,8 +543,31 @@ function fish(){const g=fieldStage('صياد المواد','دوس على موا
   if(left<=0){live=false;g.f.innerHTML='<div class="big" style="padding-top:70px"><h2>خلص الوقت</h2><p>اصطدت '+got+' مواد</p></div>';return}
   requestAnimationFrame(tick)};
  requestAnimationFrame(tick);
+
  g.f.addEventListener('click',e=>{const t=e.target.closest('.catch');if(!t||!live)return;const it=items.find(o=>o.el===t);if(!it)return;t.remove();got++;addPts(4);tune([660,880])});
  g.rs.onclick=fish}
+function nums(){const g=fieldStage('سباق الأرقام','حل أسرع ما يمكن في 20 ثانية. كل إجابة صح بنقطتين.');
+ let left=20,score=0,live=true;
+ const box=document.createElement('div');box.className='numbox';
+ box.innerHTML='<div class="numq" id="nq"></div><div class="numopts" id="no"></div>';
+ g.f.append(box);
+ const q=box.querySelector('#nq'),opts=box.querySelector('#no');let ans=0;
+ const next=()=>{const a=1+(Math.random()*9|0),b=1+(Math.random()*9|0),mul=Math.random()<0.5;
+  ans=mul?a*b:a+b;q.textContent=mul?a+' × '+b+' = ?':a+' + '+b+' = ?';
+  const cand=new Set([ans]);let guard=0;
+  while(cand.size<3&&guard++<40){const d=ans+(Math.random()*9|0)-4;if(d>=0&&d!==ans)cand.add(d)}
+  opts.innerHTML=shuf([...cand]).map(v=>'<button class="cta numbtn" data-v="'+v+'">'+v+'</button>').join('');
+  [...opts.children].forEach(btn=>btn.onclick=()=>{if(!live)return;
+   if(+btn.dataset.v===ans){score++;addPts(2);tune([660,880]);btn.classList.add('ok')}else{btn.classList.add('no');tune([220])}
+   g.info.textContent='⏱ '+left+' | ✅ '+score;next()})};
+ next();
+ const t=setInterval(()=>{if(!live){clearInterval(t);return}
+  left--;g.info.textContent='⏱ '+left+' | ✅ '+score;
+  if(left<=0){live=false;clearInterval(t);addPts(10);confetti(50);
+   g.f.innerHTML='<div class="big" style="padding-top:70px"><h2>خلصت يا بطل 🎉</h2><p>حليت '+score+' صح وخدت 10 نقط</p></div>'}},1000);
+ g.info.textContent='⏱ 20 | ✅ 0';
+ g.rs.onclick=nums}
+
 </script>
 
 <script>

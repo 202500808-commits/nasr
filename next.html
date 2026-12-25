@@ -889,7 +889,7 @@ const voiceFiles={"audio/greet_boy.mp3":"voices-00.js","audio/greet_girl.mp3":"v
 const audioFiles=new Map(), audioURLs=new Map();
 const voices=new Audio();
 let namePlayer=null, speechId=0;
-const nameClips=Object.freeze(DATA.names);
+let nameClips={};
 function fetchVoiceFile(path){
  if(!audioFiles.has(path))audioFiles.set(path,new Promise(resolve=>{
   const node=document.createElement('script');node.src=path;
@@ -1412,7 +1412,7 @@ async function loadProgram(){
     if(Array.isArray(j.units))DATA.units.push(...j.units);
     if(Array.isArray(j.tracks))DATA.tracks.push(...j.tracks);
     if(Array.isArray(j.other))DATA.other.push(...j.other);
-    if(j.names&&typeof j.names==='object')Object.assign(DATA.names,j.names);
+    if(j.names&&typeof j.names==='object'){DATA.names=j.names;nameClips=j.names;}
     renderHome();renderTracks();renderUnits();renderSubjects();renderExams();
   }catch(e){console.warn('programming bank did not load',e&&e.message||e)}
 }

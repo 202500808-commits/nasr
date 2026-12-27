@@ -1,5 +1,5 @@
-const CACHE='nasr-v10';
-const SHELL=['./index.html','./update.js','./manifest.webmanifest','./manifest-claude.webmanifest','./img/icon-192.png','./img/icon-512.png','./img/icon-maskable-512.png','./img/teacher.jpg','./audio/win_tracks/config.json'];
+const CACHE='nasr-v11';
+const SHELL=['./index.html','./data/bank.js','./update.js','./manifest.webmanifest','./manifest-claude.webmanifest','./img/icon-192.png','./img/icon-512.png','./img/icon-maskable-512.png','./img/teacher.jpg','./audio/win_tracks/config.json'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
 });

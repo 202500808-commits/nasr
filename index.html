@@ -428,7 +428,7 @@ html[data-g="girl"] .sp-code{color:#ffb6dd;text-shadow:0 0 9px rgba(255,143,208,
    4. congrats first, then exactly one song, capped at 20 seconds */
 const WIN_FALLBACK='audio/win_tracks/default_song.mp3';
 const PROG_ROT=['audio/win_tracks/programming.mp3','audio/win_tracks/science.mp3','audio/win_tracks/school_a.mp3','audio/win_tracks/school_b.mp3'];
-const SUBJ_TRACK={programming:'rot',Science:'audio/win_tracks/science.mp3',English1:'audio/win_tracks/school_a.mp3',Philosophy:'audio/win_tracks/school_b.mp3',Christian:'audio/win_tracks/school_b.mp3',History:'audio/win_tracks/subject_history.mp3',Arabic:'audio/win_tracks/subject_arabic.mp3'};
+const SUBJ_TRACK={programming:'rot',Math:'audio/win_tracks/subject_math.mp3',History:'audio/win_tracks/subject_history.mp3',Arabic:'audio/win_tracks/subject_arabic.mp3',Science:'audio/win_tracks/subject_science.mp3',Philosophy:'audio/win_tracks/subject_philosophy.mp3',Islamic:'audio/win_tracks/subject_islamic.mp3',Christian:'audio/win_tracks/subject_christian.mp3',English1:'audio/win_tracks/subject_english.mp3',English2:'audio/win_tracks/subject_english.mp3',French1:'audio/win_tracks/subject_french.mp3',French2:'audio/win_tracks/subject_french.mp3',German2:'audio/win_tracks/subject_german.mp3',Italian2:'audio/win_tracks/subject_italian.mp3',Spanish2:'audio/win_tracks/subject_spanish.mp3'};
 function subjectTrackId(s){s=String(s||'');
  if(!s)return '';
  if(s.indexOf('تكنولوجيا')>=0||s==='JavaScript'||s==='C++'||s.indexOf('أكواد')>=0)return 'programming';
@@ -437,8 +437,8 @@ function subjectTrackId(s){s=String(s||'');
  if(s.indexOf('العربية')>=0)return 'Arabic';
  if(s.indexOf('العلوم')>=0)return 'Science';
  if(s.indexOf('الفلسفة')>=0)return 'Philosophy';
- if(s.indexOf('الإسلامية')>=0||s.indexOf('المسيحية')>=0)return 'Christian';
- if(/الإنجليزية|الفرنسية|الألمانية|الإسبانية|الإيطالية/.test(s))return 'English1';
+ if(s.indexOf('الإسلامية')>=0)return 'Islamic';if(s.indexOf('المسيحية')>=0)return 'Christian';
+ if(s.indexOf('الإنجليزية')>=0)return 'English1';if(s.indexOf('الفرنسية')>=0)return 'French1';if(s.indexOf('الألمانية')>=0)return 'German2';if(s.indexOf('الإسبانية')>=0)return 'Spanish2';if(s.indexOf('الإيطالية')>=0)return 'Italian2';
  return ''}
 function rotTrack(key,list){let last=-1;try{last=parseInt(localStorage.getItem('n'+key),10)}catch(e){}
  const start=(Number.isInteger(last)&&last>=0&&last<list.length)?(last+1)%list.length:0;
